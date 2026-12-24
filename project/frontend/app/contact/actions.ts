@@ -71,14 +71,14 @@ export async function sendMessage(
     .filter((line) => line !== null)
     .join('\n');
 
-  const subject = `[devabdullah] ${CONTACT_REASONS[reason]} — ${name}`;
+  const subject = `[devabdullah] ${CONTACT_REASONS[reason]}: ${name}`;
   const result = await sendOwnerEmail({ subject, text, replyTo: email });
   if (result !== 'sent') {
     return {
       status: 'error',
       message:
         result === 'not-configured'
-          ? `The form can't send messages right now, so yours wasn't sent. Send it by email instead — everything is filled in for you.`
+          ? `The form can't send messages right now, so yours wasn’t sent. Send it by email instead.`
           : `Something went wrong sending your message. Please try again, or send it by email instead.`,
       mailto: mailtoHref({ to: profile.contact.email, subject, body: text }),
       values,
@@ -87,6 +87,6 @@ export async function sendMessage(
 
   return {
     status: 'success',
-    message: `Thanks, ${name.split(' ')[0]} — your message is on its way.`,
+    message: `Thanks, ${name.split(' ')[0]}. Your message is on its way.`,
   };
 }

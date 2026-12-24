@@ -1,167 +1,105 @@
-/** Single source of truth for Abdullah Ahmad portfolio content. */
-
-export interface Stat {
-  value: number;
-  suffix?: string;
-  label: string;
-}
-
-export interface Stack {
-  interface: string[];
-  api: string[];
-  database: string[];
-  practice: string[];
-}
-
-export interface Role {
-  title: string;
-  company: string;
-  /** Short display name for compact views such as the commit log. */
-  companyShort?: string;
-  location: string;
-  /** e.g. "Full-time · On-site", "Contract · Remote". */
-  type: string;
-  /** Human-readable start, e.g. "Oct 2025". */
-  start: string;
-  /** Human-readable end, or "Present". */
-  end: string;
-  bullets: string[];
-  /** Set when this role was a promotion from a previous title at the same company. */
-  promotedFrom?: string;
-}
-
-export interface Education {
-  qualification: string;
-  institution: string;
-  location: string;
-  start: string;
-  end: string;
-  grade?: string;
-}
-
-export interface Certification {
-  name: string;
-  issuer: string;
-  issued: string;
-}
-
-export interface Language {
-  name: string;
-  level: string;
-}
-
-export interface Testimonial {
-  quote: string;
-  name: string;
-  /** Role or job title. */
-  title: string;
-  company?: string;
-  /** Optional avatar in /public (with the person's permission). */
-  image?: string;
-}
-
-export interface SkillGroup {
-  label: string;
-  items: string[];
-}
-
-export interface CvProject {
-  name: string;
-  subtitle: string;
-  stack: string[];
-  bullets: string[];
-}
-
-export interface Faq {
-  question: string;
-  answer: string;
-  /** Optional links shown after the answer. */
-  links?: { label: string; href: string }[];
-}
-
-export interface Profile {
-  name: string;
-  handle: string;
-  role: string;
-  /** The résumé's headline line. */
-  headline: string;
-  /** Hero tagline; the `[bracketed]` word renders as the accent emphasis. */
-  tagline: string;
-  summary: string;
-  /** Short one-line positioning (Blueprint Section 3.5). */
-  positioning: string;
-  location: { city: string; country: string; timezone: string };
-  availability: { open: boolean; note: string };
-  contact: {
-    email: string;
-    phone?: string;
-    linkedin: string;
-    github: string;
-    instagram?: string;
-    upwork?: string;
-  };
-  stats: Stat[];
-  stack: Stack;
-  /** Skills exactly as grouped on the résumé (used by /cv). */
-  skills: SkillGroup[];
-  /** Projects exactly as listed on the résumé (used by /cv). */
-  projects: CvProject[];
-  /** Optional path to a downloadable CV PDF in /public; /cv falls back to print. */
-  cvPdf?: string;
-  /** Portrait in /public, used on About and the book-a-call page. */
-  portrait: {
-    src: string;
-    alt: string;
-    width: number;
-    height: number;
-  };
-  experience: Role[];
-  education: Education[];
-  certifications: Certification[];
-  languages: Language[];
-  testimonials: Testimonial[];
-  faq: Faq[];
-}
-
-export const profile: Profile = {
+/** Who the site is about. Dates and titles match the CV in /public. */
+export const profile = {
   name: 'Abdullah Ahmad',
-  handle: 'abdullah-ahmad',
-  portrait: {
-    src: '/icon.svg',
-    alt: 'Abdullah Ahmad portfolio mark',
-    width: 512,
-    height: 512,
-  },
-  role: 'Developer Portfolio',
-  headline: 'Abdullah Ahmad — Developer Portfolio',
-  tagline: 'A portfolio built to [grow].',
-  summary:
-    'This is the initial portfolio shell for Abdullah Ahmad. Verified experience, projects, skills and contact details will be added as they are provided.',
-  positioning:
-    'Developer portfolio for Abdullah Ahmad. Projects, experience and technical details are being added progressively.',
-  location: { city: 'Location', country: 'To be added', timezone: 'UTC' },
-  availability: {
-    open: false,
-    note: 'Availability details coming soon.',
-  },
+  role: 'Senior AI and full-stack engineer',
+  city: 'Lahore, Pakistan',
   contact: {
-    email: 'hello@devabdullah.com',
-    linkedin: 'https://www.linkedin.com/',
-    github: 'https://github.com/',
+    email: 'info@devabdullah.com',
+    phone: '+923104090514',
+    phoneLabel: '+92 310 4090514',
+    whatsapp: 'https://wa.me/923104090514',
+    linkedin: 'https://www.linkedin.com/in/m-abdullah-ahmad/',
   },
-  stats: [],
-  stack: {
-    interface: [],
-    api: [],
-    database: [],
-    practice: [],
+} as const;
+
+export const jobs = [
+  {
+    from: '2023',
+    dates: 'Nov 2023 to now',
+    company: 'EigenSol',
+    href: 'https://eigensol.com',
+    title: 'Technical Lead, AI and full-stack SaaS engineer',
+    line: 'I design, write and run AI platforms and SaaS products for hotels, freight teams, dealers and property firms.',
+    points: [
+      'Architect and build SaaS platforms with React, Next.js, Node.js and Laravel, end to end.',
+      'Develop AI agents and voice assistants with OpenAI, Claude and MCP for sales, hotels and marketing.',
+      'Built the data pipelines and PostgreSQL search behind CarrierScout.',
+      'Engineered car visualizers covering 44 car configurations and 100+ variants, with live pricing and orders.',
+      'Lead code reviews, automated testing and deployments on AWS, Google Cloud and Docker.',
+    ],
   },
-  skills: [],
-  projects: [],
-  experience: [],
-  education: [],
-  certifications: [],
-  languages: [],
-  testimonials: [],
-  faq: [],
-};
+  {
+    from: '2021',
+    dates: 'Sep 2021 to Oct 2023',
+    company: 'IrvineTek',
+    href: 'https://irvinetek.com/',
+    title: 'Senior Software Engineer',
+    line: 'I led work on hospital, legal and hiring software, where a mistake lands on somebody’s desk the same morning.',
+    points: [
+      'Delivered Camden Health System, hospital management with 25+ modules used in 40+ hospitals.',
+      'Built Best Case and Legal Pro System for law firms, and Planet Hiring for screening and video interviews.',
+      'Delivered Help Are Us, a charity e-commerce platform, with React and DigitalOcean.',
+    ],
+  },
+  {
+    from: '2020',
+    dates: 'Jan 2020 to Jul 2021',
+    company: 'Microtech IT Solutions',
+    title: 'Web Developer',
+    line: 'I built three custom web projects from database to browser with Laravel, Django and jQuery.',
+    points: [
+      'Built backend features and responsive interfaces for 3 custom projects with Laravel, Django and jQuery.',
+    ],
+  },
+  {
+    from: '2019',
+    dates: 'Jul 2019 to Dec 2019',
+    company: 'CodeLab IT Solutions',
+    title: 'Junior Web Developer',
+    line: 'My first full-time job, a year after an internship in the same office: PHP, Laravel, Vue and a box of Arduinos.',
+    points: [
+      'Contributed to 3 team projects with PHP, Laravel and Vue.js, following an internship in 2018.',
+    ],
+  },
+] as const;
+
+export const education = [
+  {
+    title: 'BS Artificial Intelligence',
+    place: 'University of Management and Technology, Lahore',
+    dates: 'Oct 2020 to Aug 2024',
+  },
+  {
+    title: 'Intermediate in Computer Science',
+    place: 'Punjab Group of Colleges. 994 out of 1100',
+    dates: '2018 to 2020',
+  },
+] as const;
+
+export const skills = [
+  {
+    label: 'Frontend',
+    items:
+      'React, Next.js, TypeScript, JavaScript, Angular, Vue.js, Tailwind CSS',
+  },
+  {
+    label: 'Backend',
+    items:
+      'Node.js, Express, Python, Django, PHP, Laravel, REST, GraphQL, WebSockets',
+  },
+  {
+    label: 'AI and automation',
+    items:
+      'OpenAI, Claude, AI agents, voice agents, MCP, n8n, TensorFlow, computer vision',
+  },
+  {
+    label: 'Data and cloud',
+    items:
+      'PostgreSQL, MySQL, MongoDB, Supabase, AWS, Google Cloud, Docker, Linux, Nginx, CI/CD',
+  },
+  {
+    label: 'Integrations',
+    items:
+      'Stripe, PayPal, Authorize.net, QuickBooks, Shopify, WhatsApp, CRMs, Web3',
+  },
+] as const;

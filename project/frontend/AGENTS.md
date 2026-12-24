@@ -1,9 +1,14 @@
-# devabdullah — coding instructions
+# devabdullah.com: instructions
 
-- This project is the Abdullah Ahmad portfolio at `devabdullah.com`.
-- Do not invent personal experience, projects, employers, metrics, testimonials, education, skills, locations, social profiles, or availability.
-- Keep personal content centralized in `content/profile.ts` and project content in `content/work/`.
-- Preserve strict TypeScript and the existing design system.
-- Before changing Next.js behavior, read the relevant guide under `node_modules/next/dist/docs/`.
-- Run `npm run check` after code changes.
-- Deployment/CI-CD configuration is intentionally deferred until server details are supplied.
+- Do not invent experience, projects, employers, numbers, testimonials or
+  skills. Every claim needs a source in `docs/site/facts.md` (repository root).
+- Voice: first person, plain sentences, real situations. No slogans that could
+  belong to anyone. No words such as "tailored", "seamless" or "cutting-edge".
+- Personal content stays in `content/`.
+- Colors: navy and white. Green means live, done or the main action. Red only
+  means refused. No orange.
+- Type: Archivo. Wide for statements, narrow for figures.
+- Motion answers the visitor or shows how something works. Respect reduced
+  motion.
+- Label sample screens, stock photos and simulations.
+- Run `npm run check` after changes.

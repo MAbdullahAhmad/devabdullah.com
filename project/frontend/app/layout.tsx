@@ -1,90 +1,59 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { GeistMono } from 'geist/font/mono';
-import { ThemeProvider } from '@/components/global/ThemeProvider';
-import { SkipLink } from '@/components/layout/SkipLink';
-import { SiteHeader } from '@/components/layout/SiteHeader';
-import { SiteFooter } from '@/components/layout/SiteFooter';
-import { StandardChrome } from '@/components/layout/StandardChrome';
-import { CommandMenuLoader } from '@/components/global/CommandMenuLoader';
-import { ConsoleSignature } from '@/components/global/ConsoleSignature';
-import { MotionRoot } from '@/components/global/MotionRoot';
-import { LOADER_GATE_SCRIPT, PageLoader } from '@/components/global/PageLoader';
-import { ScrollCompass } from '@/components/global/ScrollCompass';
-import { handwriting } from '@/components/global/loader-font';
-import { monaSans } from '@/app/fonts';
-import { dmSerif } from '@/components/layout/footer-fonts';
-import { getAllCaseStudies } from '@/lib/case-studies';
-import { SITE_INDEXABLE, SITE_URL } from '@/lib/site';
+import { Footer } from '@/components/Footer';
+import { Header } from '@/components/Header';
+import { Smooth } from '@/components/Smooth';
 import { profile } from '@/content/profile';
+import { SITE_INDEXABLE, SITE_URL } from '@/lib/site';
 import '@/styles/globals.css';
 
-/**
- * Shared defaults only. Each page sets its own title, description and
- * canonical URL — anything set here is inherited by pages that don't override
- * it, so a root canonical would mark every page as a copy of the home page.
- */
+const description =
+  'I build the part after the demo: search that stays fast, AI that knows when to stop, and systems that hold at 3 am. Senior AI and full-stack engineer in Lahore.';
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${profile.name} — Developer Portfolio | devabdullah`,
-    template: '%s | devabdullah',
+    default: 'Abdullah Ahmad, senior AI and full-stack engineer',
+    template: '%s | Abdullah Ahmad',
   },
-  description: 'Developer portfolio for Abdullah Ahmad at devabdullah.com.',
-  applicationName: 'devabdullah',
-  authors: [{ name: profile.name, url: SITE_URL }],
-  openGraph: { type: 'website', siteName: 'devabdullah', locale: 'en_GB' },
+  description,
+  openGraph: { type: 'website', siteName: 'Abdullah Ahmad', description },
   twitter: { card: 'summary_large_image' },
-  robots: SITE_INDEXABLE
-    ? { index: true, follow: true }
-    : { index: false, follow: false },
+  robots: SITE_INDEXABLE ? undefined : { index: false, follow: false },
 };
 
-export default async function RootLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
-  const projects = (await getAllCaseStudies()).filter(
-    (project) => project.caseStudy !== false,
-  );
+export const viewport: Viewport = { themeColor: '#ffffff' };
 
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: profile.role,
+  url: SITE_URL,
+  email: `mailto:${profile.contact.email}`,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Lahore',
+    addressCountry: 'PK',
+  },
+  sameAs: [profile.contact.linkedin],
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${monaSans.variable} ${GeistMono.variable} ${handwriting.variable} ${dmSerif.variable}`}
-      suppressHydrationWarning
-    >
-      <head>
-        {/* Gate the page loader before first paint (see PageLoader). */}
-        <script dangerouslySetInnerHTML={{ __html: LOADER_GATE_SCRIPT }} />
-        <noscript>
-          <style>{'.page-loader{display:none}'}</style>
-        </noscript>
-      </head>
+    <html lang="en">
       <body>
-        <StandardChrome>
-          <PageLoader />
-        </StandardChrome>
-        <ThemeProvider>
-          <SkipLink />
-          <StandardChrome>
-            <SiteHeader />
-            <ScrollCompass />
-          </StandardChrome>
-          <main id="main" tabIndex={-1} className="outline-none">
-            {children}
-          </main>
-          <StandardChrome>
-            <SiteFooter />
-          </StandardChrome>
-          <CommandMenuLoader projects={projects} />
-          <MotionRoot />
-          <ConsoleSignature
-            email={profile.contact.email}
-            firstName={profile.name.split(' ')[0]}
-          />
-        </ThemeProvider>
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        <Smooth />
+        <Header />
+        <main id="main">{children}</main>
+        <Footer />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }}
+        />
       </body>
     </html>
   );

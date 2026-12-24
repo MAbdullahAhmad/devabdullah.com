@@ -1,7 +1,5 @@
 import type { NextConfig } from 'next';
 
-import createMDX from '@next/mdx';
-
 const serverBuild = process.env.SERVER_BUILD === '1';
 
 const nextConfig: NextConfig = {
@@ -24,8 +22,4 @@ const nextConfig: NextConfig = {
     : {},
 };
 
-// Case studies live in content/work/*.mdx and are loaded with dynamic imports
-// (lib/case-studies.ts), so MDX files are not routes themselves.
-const withMDX = createMDX({});
-
-export default withMDX(nextConfig);
+export default nextConfig;
