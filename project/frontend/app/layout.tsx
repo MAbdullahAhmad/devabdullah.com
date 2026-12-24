@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { Smooth } from '@/components/Smooth';
+import { Themes } from '@/components/Theme';
 import { profile } from '@/content/profile';
 import { SITE_INDEXABLE, SITE_URL } from '@/lib/site';
 import '@/styles/globals.css';
@@ -22,7 +23,12 @@ export const metadata: Metadata = {
   robots: SITE_INDEXABLE ? undefined : { index: false, follow: false },
 };
 
-export const viewport: Viewport = { themeColor: '#ffffff' };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f3f8fb' },
+    { media: '(prefers-color-scheme: dark)', color: '#040b17' },
+  ],
+};
 
 const person = {
   '@context': 'https://schema.org',
@@ -41,15 +47,17 @@ const person = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body>
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <Smooth />
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
+        <Themes>
+          <Smooth />
+          <Header />
+          <main id="main">{children}</main>
+          <Footer />
+        </Themes>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }}

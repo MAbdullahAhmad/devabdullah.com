@@ -155,7 +155,7 @@ export function Drone() {
         <button className="btn" onClick={() => push.current(0.36, -0.12)}>
           Gust from the left
         </button>
-        <p className="small" style={{ color: 'var(--steel)' }}>
+        <p className="small" style={{ color: 'var(--soft)' }}>
           Or drag the picture. Stock photo, same control rule.
         </p>
       </div>

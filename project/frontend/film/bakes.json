@@ -1,0 +1,12 @@
+{
+  "dark": {
+    "hall": 11.919,
+    "deskOn": 1.69,
+    "deskOff": 1.684
+  },
+  "light": {
+    "hall": 2.207,
+    "deskOn": 2.787,
+    "deskOff": 2.828
+  }
+}

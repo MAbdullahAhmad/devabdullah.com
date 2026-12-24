@@ -6,6 +6,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     '',
     '/work',
+    '/services',
+    '/tools',
     ...cases.map((c) => `/work/${c.slug}`),
     '/about',
     '/resume',

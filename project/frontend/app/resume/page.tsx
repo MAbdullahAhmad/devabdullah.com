@@ -76,7 +76,7 @@ export default function Resume() {
             </div>
           ))}
         </section>
-        <section>
+        <section id="skills">
           <h2>Skills</h2>
           <dl className="sk">
             {skills.map((s) => (

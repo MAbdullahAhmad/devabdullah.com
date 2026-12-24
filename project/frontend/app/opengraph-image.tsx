@@ -10,7 +10,8 @@ export default function Image() {
       style={{
         width: '100%',
         height: '100%',
-        background: '#0b1f3a',
+        background:
+          'linear-gradient(120deg, #040b17 35%, #0f4fae 75%, #12a673 115%)',
         color: '#fff',
         display: 'flex',
         flexDirection: 'column',
@@ -30,10 +31,6 @@ export default function Image() {
         The demo is the easy part.
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 26 }}>
-        <svg width="76" height="68" viewBox="0 0 76 68">
-          <path d="M30 0h17l29 68H58L38.500 22 19 68H1z" fill="#fff" />
-          <path d="M33 46h20l-6 13H27z" fill="#1fd18b" />
-        </svg>
         <div style={{ display: 'flex', fontSize: 36 }}>
           Abdullah Ahmad, senior AI and full-stack engineer
         </div>

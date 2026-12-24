@@ -76,12 +76,12 @@ export default function About() {
         </div>
       </section>
 
-      <section className="sec dark">
+      <section className="sec deep">
         <div className="wrap">
           <h2>How I work</h2>
           <div className="decisions">
             {rules.map(([t, d]) => (
-              <div key={t} style={{ borderColor: '#fff' }}>
+              <div key={t}>
                 <h3>{t}</h3>
                 <p className="body quiet" style={{ marginTop: 10 }}>
                   {d}

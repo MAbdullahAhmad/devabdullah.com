@@ -102,7 +102,7 @@ export function Room() {
           </div>
         ))}
       </div>
-      <div className="verdict dark">
+      <div className="verdict deep">
         <p aria-live="polite">{say}</p>
         <div className="row">
           {end ? (

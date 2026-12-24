@@ -14,10 +14,10 @@ import { cases, getCase } from '@/content/cases';
 
 const demo: Record<string, { node: React.ReactNode; tone: string }> = {
   carrierscout: { node: <Race />, tone: '' },
-  eigendots: { node: <Route />, tone: 'dark' },
+  eigendots: { node: <Route />, tone: 'deep' },
   htask: { node: <Room />, tone: '' },
   '1016-visualizer': { node: <Car />, tone: 'mist' },
-  talosian: { node: <Vault />, tone: 'dark' },
+  talosian: { node: <Vault />, tone: 'deep' },
   eigenpipe: { node: <Terminal />, tone: '' },
   'object-following-drone': { node: <Drone />, tone: '' },
 };
@@ -89,7 +89,7 @@ export default async function Case({ params }: Props) {
         </div>
       </section>
 
-      <section className="sec dark">
+      <section className="sec deep">
         <div className="wrap">
           <h2 className="sr">What could go wrong</h2>
           <p className="risk">{c.risk}</p>

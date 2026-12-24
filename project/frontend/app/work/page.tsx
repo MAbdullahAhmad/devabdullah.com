@@ -3,7 +3,7 @@ import { Wall } from '@/components/Wall';
 import { employment } from '@/content/work';
 
 export const metadata: Metadata = {
-  title: 'Work',
+  title: 'Projects',
   description:
     'Freight search, hotel assistants, car configurators, property platforms and the tools behind them.',
 };
