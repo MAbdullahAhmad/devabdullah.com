@@ -45,6 +45,7 @@ function Shoot() {
     const shot = (second: number) => {
       scrollTo({ top: placeOf(second), behavior: 'instant' });
       dispatchEvent(new Event('scroll'));
+      film.jump = true;
       for (let i = 0; i < 5; i++) advance((t += 1.1));
     };
     const id = setInterval(() => {
