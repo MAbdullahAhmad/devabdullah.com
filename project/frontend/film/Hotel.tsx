@@ -14,6 +14,7 @@ import {
   type Mesh,
   type Texture,
 } from 'three';
+import { file } from './files';
 import { block, card, paint } from './materials';
 import { during, rand } from './motion';
 import { mix } from './palette';
@@ -37,8 +38,8 @@ const ROOM = 5 * (FRONT + SIDE) + 3;
 /** HTask and Enta AI: the hotel stacks up, its windows come on, the bell
  *  rings at the kiosk, and the guest's room lights up. */
 export function Hotel({ screen }: { screen: Texture }) {
-  const { nodes } = useGLTF('/film/parts.glb');
-  const sign = useTexture('/film/enta.png');
+  const { nodes } = useGLTF(file('parts.glb'));
+  const sign = useTexture(file('enta.png'));
   const floors = useRef<(Mesh | null)[]>([]);
   const glass = useRef<InstancedMesh>(null);
   const roof = useRef<Group>(null);

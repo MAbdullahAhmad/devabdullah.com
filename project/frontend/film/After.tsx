@@ -18,6 +18,7 @@ import {
   type Group,
   type InstancedMesh,
 } from 'three';
+import { file } from './files';
 import { CarPiece, useCar } from './Car';
 import { block, card, paint } from './materials';
 import { during, rand } from './motion';
@@ -226,7 +227,7 @@ function Answer() {
       // stands at the corner of the message that was handed over
       person.current.position.set(
         tall ? 1.02 : 1.1,
-        mix(-1.4, tall ? 1.04 : 1.34, p) +
+        mix(-1.4, tall ? 1.04 : 1.48, p) +
           Math.sin(during(0.9, 0.98, q) * Math.PI) * 0.1 +
           leave * 3,
         6.05,
@@ -385,7 +386,7 @@ function Drawer() {
   const tiles = useRef<InstancedMesh>(null);
   const logos = useRef<InstancedMesh>(null);
   const shades = useRef<InstancedMesh>(null);
-  const map = useTexture('/film/logos.webp', (t) => {
+  const map = useTexture(file('logos.webp'), (t) => {
     t.colorSpace = SRGBColorSpace;
     t.anisotropy = 8;
   });

@@ -17,6 +17,7 @@ import car from '@/assets/car-visualizer.webp';
 import leads from '@/assets/p-leadshub.webp';
 import inbox from '@/assets/s-inbox.webp';
 import kiosk from '@/assets/s-kiosk.webp';
+import { file } from './files';
 import { BakeLoader, bakes } from './bakes';
 import layout from './layout.json';
 import { during } from './motion';
@@ -209,8 +210,8 @@ function useMaterials(theme: ThemeName) {
 /** The desk top. Its shadows appear as the things above it land. */
 function Top({ mesh, theme }: { mesh: Mesh; theme: ThemeName }) {
   const [on, off] = useLoader(BakeLoader, [
-    `/film/deskOn-${theme}.webp`,
-    `/film/deskOff-${theme}.webp`,
+    file(`deskOn-${theme}.webp`),
+    file(`deskOff-${theme}.webp`),
   ]) as [Texture, Texture];
   const p = palettes[theme];
   const material = useMemo(() => {
@@ -287,7 +288,7 @@ export function Devices({
   theme: ThemeName;
   still: boolean;
 }) {
-  const { nodes } = useGLTF('/film/desk.glb');
+  const { nodes } = useGLTF(file('desk.glb'));
   const mats = useMaterials(theme);
   const [spin, turn, lift] = useMemo(
     () => [new Euler(), new Quaternion(), new Vector3()],

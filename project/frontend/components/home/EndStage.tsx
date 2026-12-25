@@ -22,6 +22,7 @@ import {
 } from 'three';
 import dots from '@/assets/p-eigendots.webp';
 import { ending } from './ending';
+import { file } from '@/film/files';
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const ease = (a: number, b: number, x: number) => {
@@ -142,7 +143,7 @@ const drawTurn = new Quaternion().setFromUnitVectors(X, DRAW);
 const dockTurn = new Quaternion();
 
 function Tablet() {
-  const { nodes } = useGLTF('/film/tablet.glb');
+  const { nodes } = useGLTF(file('tablet.glb'));
   const shot = useTexture(dots.src, (t) => {
     t.colorSpace = SRGBColorSpace;
     t.flipY = false;

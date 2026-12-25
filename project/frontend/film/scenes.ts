@@ -64,6 +64,9 @@ export const looks = [
 ] as const;
 export const LOOKS_END = 33.3;
 
+/** Name of everything that is inside the display. */
+export const INSIDE = 'inside';
+
 /** Where the hurried app ends up, breaks and is rebuilt. */
 export const SITE = { x: 0, z: -190 } as const;
 /** The glowing ring at the end of the route. */

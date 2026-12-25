@@ -3,18 +3,13 @@
 import { useGLTF, useTexture } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import {
-  Fog,
-  SRGBColorSpace,
-  type Group,
-  type Mesh,
-  type Texture,
-} from 'three';
+import { SRGBColorSpace, type Group, type Mesh, type Texture } from 'three';
 import car from '@/assets/car-visualizer.webp';
 import dots from '@/assets/p-eigendots.webp';
 import enta from '@/assets/p-enta.webp';
 import leads from '@/assets/p-leadshub.webp';
 import inbox from '@/assets/s-inbox.webp';
+import { file } from './files';
 import { App } from './App';
 import { Car } from './Car';
 import { Crowd } from './Crowd';
@@ -25,7 +20,7 @@ import { flying, Land, Sky, Sun } from './Land';
 import { Looks } from './Looks';
 import { blend, during, type Pose } from './motion';
 import type { ThemeName } from './palette';
-import { GATE } from './scenes';
+import { GATE, INSIDE } from './scenes';
 import { windowPicture, WINDOWS } from './screens';
 import { Sheet, sheetOf } from './Sheet';
 import { film } from './store';
@@ -138,16 +133,7 @@ export function Inside({ theme, phone }: { theme: ThemeName; phone: boolean }) {
       t.anisotropy = 16;
     }
   });
-  const warm = useRef(0);
-  useFrame(({ camera, gl, scene }) => {
-    // Shortly after the first picture, prepare everything inside the display,
-    // so the flight doesn't stutter the first time it is shown.
-    if (++warm.current === 90 && root.current && !scene.fog) {
-      scene.fog = new Fog('#000', 1, 2);
-      gl.compile(root.current, camera, scene);
-      scene.fog = null;
-      maps.forEach((m) => gl.initTexture(m));
-    }
+  useFrame(({ camera }) => {
     const on = flying();
     if (root.current) root.current.visible = on;
     if (land.current)
@@ -159,7 +145,7 @@ export function Inside({ theme, phone }: { theme: ThemeName; phone: boolean }) {
       <Sky />
       <Sun phone={phone} />
       <Windows />
-      <group ref={root} visible={false}>
+      <group ref={root} name={INSIDE} visible={false}>
         <Tunnel />
         <group ref={land}>
           <Land phone={phone} />
@@ -179,4 +165,4 @@ export function Inside({ theme, phone }: { theme: ThemeName; phone: boolean }) {
 /** Hides the hall while the camera is inside the display. */
 export const outside = () => insideTrack.value.cover <= 0.999 && !film.space;
 
-useGLTF.preload('/film/parts.glb');
+useGLTF.preload(file('parts.glb'));

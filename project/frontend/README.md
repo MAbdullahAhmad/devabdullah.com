@@ -36,5 +36,8 @@ npm run check    # lint, types, formatting and production build
 Visitors who ask for reduced motion, or whose browser has no 3D, get a plain
 version of the home page with the same content.
 
+Files in `public/film/` are kept by browsers for a year. After changing one,
+rename its numbered folder there and in `film/files.ts`.
+
 The contact form opens the visitor's own email app with the message written, or
 WhatsApp. It needs no server settings.

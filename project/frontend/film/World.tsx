@@ -18,6 +18,7 @@ import {
   type Mesh,
   type Texture,
 } from 'three';
+import { file } from './files';
 import { BakeLoader, bakes } from './bakes';
 import { FLOOR, HERO_X } from './framing';
 import { caustics, noise } from './glsl';
@@ -35,10 +36,10 @@ const ease = (dt: number, k = 4) => 1 - Math.exp(-dt * k);
 /** Walls, fins and steps: light baked in Blender, moving light added live. */
 function Hall({ theme }: { theme: ThemeName }) {
   const [night, dayMap] = useLoader(BakeLoader, [
-    '/film/hall-dark.webp',
-    `/film/hall-${theme}.webp`,
+    file('hall-dark.webp'),
+    file(`hall-${theme}.webp`),
   ]) as [Texture, Texture];
-  const { nodes } = useGLTF('/film/hall.glb');
+  const { nodes } = useGLTF(file('hall.glb'));
   const material = useMemo(
     () =>
       new ShaderMaterial({

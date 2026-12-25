@@ -13,6 +13,8 @@ export const Themes = ({ children }: { children: ReactNode }) => (
   </ThemeProvider>
 );
 
+const soon = () => dispatchEvent(new Event('theme-soon'));
+
 /** Light / dark switch. The new theme opens as a circle from the button. */
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -57,6 +59,9 @@ export function ThemeToggle() {
     <Button
       size="icon"
       onClick={change}
+      // the 3D scene uses the moment before the click to fetch its light
+      onPointerEnter={soon}
+      onFocus={soon}
       aria-label={dark ? 'Switch to light' : 'Switch to dark'}
       title={dark ? 'Light' : 'Dark'}
     >

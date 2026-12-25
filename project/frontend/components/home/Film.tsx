@@ -34,7 +34,10 @@ import { useMedia, useMounted } from '@/lib/media';
 import { Chapters } from './Chapters';
 import { Looks } from './Looks';
 
-const Stage = dynamic(() => import('@/film/Stage'), { ssr: false });
+const load = () => import('@/film/Stage');
+const Stage = dynamic(load, { ssr: false });
+// Don't wait for the page to wake up before asking for the 3D code.
+if (typeof window !== 'undefined') void load();
 
 const LABELS = [
   { spot: 'display', href: '/work', text: 'Projects' },

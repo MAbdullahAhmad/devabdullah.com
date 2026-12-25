@@ -15,6 +15,7 @@ import {
   type Mesh,
   type Texture,
 } from 'three';
+import { file } from './files';
 import { block, paint } from './materials';
 import { during } from './motion';
 import { mix } from './palette';
@@ -77,7 +78,7 @@ const place = (i: number) => ({
 
 /** CarrierScout: a light passes over a yard of trucks and one lifts out. */
 export function Trucks({ screen }: { screen: Texture }) {
-  const { nodes } = useGLTF('/film/parts.glb');
+  const { nodes } = useGLTF(file('parts.glb'));
   const geo = (n: string) => (nodes[n] as Mesh).geometry;
   const boxes = useRef<InstancedMesh>(null);
   const cabs = useRef<InstancedMesh>(null);

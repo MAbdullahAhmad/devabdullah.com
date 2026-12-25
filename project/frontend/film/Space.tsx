@@ -18,6 +18,7 @@ import {
   type Group,
   type Mesh,
 } from 'three';
+import { file } from './files';
 import { noise } from './glsl';
 import { during, rand } from './motion';
 import { mix, smooth } from './palette';
@@ -300,7 +301,7 @@ export function Space({ phone }: { phone: boolean }) {
   const pins = useRef<(Mesh | null)[]>([]);
   const labels = useRef<Map<string, HTMLElement>>(new Map());
   const [day, more] = useTexture(
-    ['/film/earth.webp', '/film/earth-more.webp'],
+    [file('earth.webp'), file('earth-more.webp')],
     ([a]) => {
       a!.colorSpace = SRGBColorSpace;
       a!.anisotropy = 8;

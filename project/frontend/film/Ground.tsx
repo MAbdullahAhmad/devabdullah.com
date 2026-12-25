@@ -13,6 +13,7 @@ import {
   type Texture,
 } from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
+import { file } from './files';
 import { BakeLoader, bakes } from './bakes';
 import { FLOOR, HERO_X } from './framing';
 import { noise } from './glsl';
@@ -71,8 +72,8 @@ export function Ground({
   detail: number;
 }) {
   const [night, day] = useLoader(BakeLoader, [
-    '/film/floor-dark.webp',
-    `/film/floor-${theme}.webp`,
+    file('floor-dark.webp'),
+    file(`floor-${theme}.webp`),
   ]) as [Texture, Texture];
 
   const mirror = useMemo(() => {

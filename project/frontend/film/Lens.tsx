@@ -41,6 +41,20 @@ import {
   sceneTrack,
 } from './timeline';
 
+const idle = new WeakSet<Effect>();
+/** Turns an effect on or off. While it is off, its own drawing is skipped as
+ *  well, which the library doesn't do by itself. */
+function show(effect: Effect, on: boolean) {
+  effect.blendMode.opacity.value = on ? 1 : 0;
+  if (on) idle.delete(effect);
+  else idle.add(effect);
+  if (Object.hasOwn(effect, 'update')) return;
+  const update = effect.update.bind(effect);
+  effect.update = (...a) => {
+    if (!idle.has(effect)) update(...a);
+  };
+}
+
 /**
  * The last piece of glass before the eye: it bends the edges, splits their
  * colors, darkens the corners and adds film grain. Scrolling fast bends the
@@ -199,10 +213,13 @@ export function Lens({
     }
     // the hall's window is not part of the world inside the display
     if (rays.current)
-      rays.current.blendMode.opacity.value =
-        insideTrack.value.cover > 0.999 || (film.time > 80 && film.time < 90.5)
-          ? 0
-          : 1;
+      show(
+        rays.current,
+        insideTrack.value.cover <= 0.999 &&
+          (film.time <= 80 || film.time >= 90.5),
+      );
+    // out in space everything is sharp
+    if (focus.current) show(focus.current, !film.space);
     if (focus.current && film.focus) {
       const m = focus.current.cocMaterial;
       m.focusDistance = film.focus;

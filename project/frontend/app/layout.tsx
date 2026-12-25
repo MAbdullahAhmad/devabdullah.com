@@ -6,6 +6,7 @@ import { Header } from '@/components/Header';
 import { Smooth } from '@/components/Smooth';
 import { StartHost } from '@/components/start/StartHost';
 import { Themes } from '@/components/Theme';
+import { ToTop } from '@/components/ToTop';
 import { profile } from '@/content/profile';
 import { SITE_INDEXABLE, SITE_URL } from '@/lib/site';
 import '@/styles/globals.css';
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Header />
           <main id="main">{children}</main>
           <StartHost />
+          <ToTop />
           <ExceptHome>
             <Footer />
           </ExceptHome>

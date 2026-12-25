@@ -12,6 +12,7 @@ import {
   type Texture,
 } from 'three';
 import parts from '@/content/car.json';
+import { file } from './files';
 import { paint } from './materials';
 import { during } from './motion';
 import { mix } from './palette';
@@ -34,7 +35,7 @@ const FINISH: Record<string, Material> = {
 
 /** The pieces of the car model, each one free to move by itself. */
 export function useCar() {
-  const { nodes } = useGLTF('/film/parts.glb');
+  const { nodes } = useGLTF(file('parts.glb'));
   return useMemo(
     () =>
       Object.values(nodes)

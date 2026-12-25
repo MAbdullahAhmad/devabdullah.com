@@ -372,134 +372,105 @@ html:has(.cover:not([data-past])) header.site,
     display: grid;
     place-items: center;
     overflow: hidden;
-    background: var(--bg);
-    --size: clamp(2.5rem, 9.6vw, 9rem);
-    --go: calc(var(--size) * 2.9);
   }
-  .splash-light {
+  .splash-sky {
     position: absolute;
-    width: 90vmax;
-    height: 90vmax;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, var(--glow-a), transparent);
-    animation: drift 7s ease-in-out infinite alternate;
+    inset: 0;
+    background:
+      conic-gradient(
+        from 200deg at 24% 118%,
+        transparent 0 142deg,
+        rgb(96 112 255 / 0.15) 158deg,
+        transparent 176deg
+      ),
+      conic-gradient(
+        from 150deg at 82% -22%,
+        transparent 0 26deg,
+        rgb(255 111 156 / 0.13) 44deg,
+        transparent 60deg
+      ),
+      var(--bg);
   }
-  .splash-light + .splash-light {
-    background: radial-gradient(closest-side, var(--glow-b), transparent);
-    animation-direction: alternate-reverse;
-  }
-  .splash-name {
-    font-family: var(--display);
-    font-size: var(--size);
-    letter-spacing: -0.03em;
-    line-height: 1.2;
-    white-space: nowrap;
-  }
-  .splash-ghost {
-    color: var(--ink);
-    opacity: 0.2;
+  .splash-zoom {
+    perspective: 1100px;
   }
   .splash-stage {
     position: relative;
-    display: grid;
-    place-items: center;
+    width: 7.8em;
+    height: 1.3em;
+    font-size: clamp(2rem, 11.4vw, 9.4rem);
+    transform-style: preserve-3d;
+    transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.3, 1);
   }
-  .splash-stage > * {
-    grid-area: 1 / 1;
+  .splash-name {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 7.8em;
+    font-family: var(--display);
+    letter-spacing: -0.03em;
+    line-height: 1.3;
+    text-align: center;
+    white-space: nowrap;
   }
-  /* The drop slides one way, its text slides back by the same amount times
-     the zoom, so the name looks bent through a real lens. */
-  .drop {
-    width: calc(var(--size) * 1.9);
-    height: calc(var(--size) * 1.9);
-    animation: slide 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+  .shard {
+    position: absolute;
+    backface-visibility: visible;
+    animation: gather 1.25s cubic-bezier(0.22, 0.9, 0.24, 1) var(--d) both;
   }
-  .drop-squash {
-    width: 100%;
-    height: 100%;
-    animation: squash 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+  .shard > * {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
   }
-  .drop-skin {
-    position: relative;
-    width: 100%;
+  .shard-text {
+    color: #d3d6e4;
+  }
+  /* bright glass in flight, clear once in place; it catches the light again
+     whenever the shine passes */
+  .shard-glass {
+    background:
+      linear-gradient(
+        118deg,
+        rgb(255 255 255 / 0.75),
+        rgb(170 190 255 / 0.28) 34%,
+        rgb(96 118 255 / 0.2) 62%,
+        rgb(255 150 190 / 0.5)
+      ),
+      rgb(150 170 255 / 0.12);
+    opacity: 0;
+    animation:
+      clear 1.25s ease-in calc(var(--d) + 0.12s) both,
+      catch 2.6s linear calc(1.66s + var(--at) * 0.83s) infinite;
+  }
+  .shine {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    transform: translateZ(0.5px);
+  }
+  .shine-band {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1.1em;
     height: 100%;
     overflow: hidden;
-    border-radius: 47% 53% 56% 44% / 55% 45% 55% 45%;
-    background: var(--bg);
-    box-shadow:
-      0 24px 60px -16px rgb(0 0 0 / 0.5),
-      0 0 0 1px var(--glass-edge-2);
-    animation: turn 7s linear infinite;
+    transform-origin: 0 50%;
+    animation: shine 2.6s linear 1.6s infinite both;
   }
-  .drop-still {
+  .shine-back {
     position: absolute;
-    inset: 0;
-    display: grid;
-    grid-template: 100% / 100%;
-    place-items: center;
-    animation: turn 7s linear infinite reverse;
-  }
-  .drop-still::before {
-    content: '';
-    position: absolute;
-    inset: -30%;
-    background:
-      radial-gradient(circle at 34% 30%, var(--glow-a), transparent 46%),
-      radial-gradient(circle at 68% 72%, var(--glow-b), transparent 48%);
-  }
-  .drop-text {
-    position: relative;
-    grid-area: 1 / 1;
-    color: var(--ink);
-    animation: slide-back 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
-  }
-  .drop-text > span {
-    display: block;
-    transform: scale(1.3);
-  }
-  .drop-text.fringe-a {
-    color: #2b8cff;
-    opacity: 0.75;
-    translate: -0.018em 0.01em;
-    font-size: var(--size);
-  }
-  .drop-text.fringe-b {
-    color: var(--ok);
-    opacity: 0.75;
-    translate: 0.018em -0.01em;
-    font-size: var(--size);
-  }
-  .drop-shine {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background:
-      radial-gradient(
-        circle at 30% 22%,
-        rgb(255 255 255 / 0.55),
-        transparent 22%
-      ),
-      radial-gradient(
-        circle at 50% 50%,
-        transparent 58%,
-        rgb(255 255 255 / 0.28) 70%
-      );
-  }
-  .bead {
-    width: calc(var(--size) * 0.34);
-    height: calc(var(--size) * 0.34);
-    border-radius: 50%;
-    background:
-      radial-gradient(
-        circle at 32% 26%,
-        rgb(255 255 255 / 0.9),
-        transparent 26%
-      ),
-      radial-gradient(circle at 60% 70%, var(--glow-b), var(--glow-a));
-    box-shadow:
-      inset 0 0 0 1px var(--glass-edge),
-      0 10px 24px -8px rgb(0 0 0 / 0.5);
-    animation: bead 2.6s cubic-bezier(0.8, 0, 0.5, 1) infinite alternate;
+    top: 0;
+    left: 0;
+    width: 7.8em;
+    height: 100%;
+    color: #fff;
+    text-shadow:
+      -0.012em 0 rgb(120 150 255 / 0.9),
+      0.012em 0 rgb(255 130 175 / 0.8);
+    transform-origin: 0 50%;
+    animation: shine-back 2.6s linear 1.6s infinite both;
   }
   .splash-foot {
     position: absolute;
@@ -521,42 +492,27 @@ html:has(.cover:not([data-past])) header.site,
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: var(--ok);
+    background: var(--ink);
     transform-origin: 0 50%;
     animation: fill 7s cubic-bezier(0.1, 0.7, 0.2, 1) both;
   }
   .splash.out {
     pointer-events: none;
-    animation: open 1s cubic-bezier(0.7, 0, 0.2, 1) forwards;
-    mask: radial-gradient(
-      circle at 50% 50%,
-      transparent var(--hole),
-      #000 calc(var(--hole) + 1px)
-    );
   }
-  .splash.out .splash-stage,
+  .splash.out .splash-sky {
+    opacity: 0;
+    transition: opacity 0.7s ease 0.15s;
+  }
   .splash.out .splash-foot {
     opacity: 0;
-    transition: opacity 0.25s;
+    transition: opacity 0.2s;
   }
-  .splash-ring {
-    position: fixed;
-    left: 50%;
-    top: 50%;
-    z-index: 81;
-    width: 150vmax;
-    height: 150vmax;
-    margin: -75vmax;
-    border-radius: 50%;
-    border: 1.2vmax solid rgb(255 255 255 / 0.35);
-    background: radial-gradient(
-      closest-side,
-      transparent 88%,
-      rgb(200 205 255 / 0.25) 95%,
-      rgb(255 255 255 / 0.4)
-    );
-    pointer-events: none;
-    animation: ring 1s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+  .splash.out .shine,
+  .splash.out .shard-glass {
+    visibility: hidden;
+  }
+  .splash.out .splash-zoom {
+    animation: zoom 0.9s cubic-bezier(0.55, 0, 0.75, 0.3) both;
   }
 
   /* footer: the name over calm water */
@@ -602,57 +558,60 @@ html:has(.cover:not([data-past])) header.site,
   }
 }
 
-@property --hole {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-@keyframes drift {
+@keyframes gather {
   from {
-    transform: translate(28vw, -24vh);
+    transform: translate3d(var(--x), var(--y), var(--z)) rotateX(var(--rx))
+      rotateY(var(--ry)) rotateZ(var(--rz));
+  }
+}
+@keyframes clear {
+  from {
+    opacity: 0.85;
   }
   to {
-    transform: translate(-22vw, 26vh);
+    opacity: 0;
   }
 }
-@keyframes slide {
-  from {
-    transform: translateX(calc(var(--go) * -1));
-  }
-  to {
-    transform: translateX(var(--go));
-  }
-}
-@keyframes slide-back {
-  from {
-    transform: translateX(calc(var(--go) * 1.3));
-  }
-  to {
-    transform: translateX(calc(var(--go) * -1.3));
-  }
-}
-@keyframes squash {
+@keyframes catch {
   0%,
+  14%,
   100% {
-    transform: scale(0.94, 1.04);
+    opacity: 0;
   }
-  50% {
-    transform: scale(1.14, 0.9);
-  }
-}
-@keyframes turn {
-  to {
-    transform: rotate(1turn);
+  5% {
+    opacity: 0.42;
   }
 }
-@keyframes bead {
+/* the window and its text move by the same amount, in opposite directions */
+@keyframes shine {
   from {
-    transform: translate(calc(var(--go) * -1.1), calc(var(--size) * 0.55))
-      scale(0.7);
+    transform: translateX(-2em) skewX(-18deg);
+  }
+  45%,
+  to {
+    transform: translateX(9em) skewX(-18deg);
+  }
+}
+@keyframes shine-back {
+  from {
+    transform: skewX(18deg) translateX(2em);
+  }
+  45%,
+  to {
+    transform: skewX(18deg) translateX(-9em);
+  }
+}
+/* the finished name comes toward the eye and is gone */
+@keyframes zoom {
+  35% {
+    opacity: 1;
+  }
+  90%,
+  to {
+    opacity: 0;
   }
   to {
-    transform: translate(calc(var(--go) * 0.98), calc(var(--size) * -0.72))
-      scale(1.1);
+    transform: scale(3.4);
   }
 }
 @keyframes fill {
@@ -661,19 +620,6 @@ html:has(.cover:not([data-past])) header.site,
   }
   to {
     transform: scaleX(0.92);
-  }
-}
-@keyframes open {
-  to {
-    --hole: 75vmax;
-  }
-}
-@keyframes ring {
-  from {
-    transform: scale(0);
-  }
-  to {
-    transform: scale(1.02);
   }
 }
 @keyframes ripple {

@@ -20,6 +20,7 @@ import {
   type Texture,
 } from 'three';
 import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js';
+import { file } from './files';
 import { After } from './After';
 import { BakeLoader, bakes } from './bakes';
 import { Devices } from './Devices';
@@ -29,6 +30,7 @@ import { look, mix, type ThemeName } from './palette';
 import { Rig } from './Rig';
 import { Space } from './Space';
 import { film, placeOf, useLoading } from './store';
+import { Warm } from './Warm';
 import { Air, World } from './World';
 import { Inside, outside } from './Inside';
 import { flying } from './Land';
@@ -59,31 +61,29 @@ function Shoot() {
   return null;
 }
 
-/** Tells the splash screen when a few full frames have been drawn. */
-function Ready({ theme }: { theme: ThemeName }) {
-  const n = useRef(0);
-  useFrame(() => {
-    if (++n.current === 5) {
-      useLoading.getState().set({ ready: true });
-      // Fetch the other theme quietly, so switching is instant.
+/** Fetches the light of the other theme, just before it is needed. */
+function Soon({ theme }: { theme: ThemeName }) {
+  // The other theme is fetched when the pointer reaches the switch.
+  useEffect(() => {
+    const fetch = () => {
       const other = theme === 'dark' ? 'light' : 'dark';
-      setTimeout(() => {
-        useLoader.preload(HallLoader, [
-          '/film/env-dark.exr',
-          `/film/env-${other}.exr`,
-        ]);
+      useLoader.preload(HallLoader, [
+        file('env-dark.exr'),
+        file(`env-${other}.exr`),
+      ]);
+      useLoader.preload(BakeLoader, [
+        file(`deskOn-${other}.webp`),
+        file(`deskOff-${other}.webp`),
+      ]);
+      for (const part of ['hall', 'floor'])
         useLoader.preload(BakeLoader, [
-          `/film/deskOn-${other}.webp`,
-          `/film/deskOff-${other}.webp`,
+          file(`${part}-dark.webp`),
+          file(`${part}-${other}.webp`),
         ]);
-        for (const part of ['hall', 'floor'])
-          useLoader.preload(BakeLoader, [
-            `/film/${part}-dark.webp`,
-            `/film/${part}-${other}.webp`,
-          ]);
-      }, 1500);
-    }
-  });
+    };
+    addEventListener('theme-soon', fetch, { once: true });
+    return () => removeEventListener('theme-soon', fetch);
+  }, [theme]);
   return null;
 }
 
@@ -116,8 +116,8 @@ class Safe extends Component<{ children: ReactNode }, { bad: boolean }> {
  *  opens at night, so the light theme needs both pictures. */
 function Light({ theme }: { theme: ThemeName }) {
   const [night, day] = useLoader(HallLoader, [
-    '/film/env-dark.exr',
-    `/film/env-${theme}.exr`,
+    file('env-dark.exr'),
+    file(`env-${theme}.exr`),
   ]);
   const key = useRef<DirectionalLight>(null);
   const cool = useRef<DirectionalLight>(null);
@@ -162,6 +162,10 @@ function Far({ children }: { children: ReactNode }) {
   return <group ref={ref}>{children}</group>;
 }
 
+/** Pixels drawn per pixel of the page, from the slowest computers up. */
+const SHARP = [1, 1.2, 1.45, 1.75];
+const PHONE = [1, 1.2, 1.4, 1.4];
+
 export default function Stage({
   theme: wanted,
   still,
@@ -173,7 +177,9 @@ export default function Stage({
   const root = useRef<HTMLDivElement>(null);
   const sky = useRef<Mesh>(null);
   const [visible, setVisible] = useState(true);
-  const [level, setLevel] = useState(2);
+  const loaded = useLoading((l) => l.ready);
+  const [quality, setQuality] = useState({ level: 3, cap: 3, up: false });
+  const { level } = quality;
   const [phone] = useState(
     () => matchMedia('(pointer: coarse)').matches || innerWidth < 760,
   );
@@ -195,7 +201,7 @@ export default function Stage({
       <Canvas
         flat
         shadows="percentage"
-        dpr={phone ? [1, 1.4] : level === 2 ? [1, 1.75] : 1}
+        dpr={[1, (phone ? PHONE : SHARP)[level]!]}
         frameloop={visible && !TEST ? 'always' : 'never'}
         gl={{
           antialias: phone,
@@ -213,9 +219,24 @@ export default function Stage({
         }}
         style={{ touchAction: 'pan-y' }}
       >
-        <PerformanceMonitor
-          onDecline={() => setLevel((l) => Math.max(0, l - 1))}
-        />
+        {loaded && (
+          <PerformanceMonitor
+            bounds={(hz) => (hz > 100 ? [55, 85] : [42, 56])}
+            // One step less sharp when it is too slow, and back again when
+            // there is time. A step that failed twice is not tried again.
+            onDecline={() =>
+              setQuality(({ level: l, cap, up }) => {
+                const next = Math.max(0, l - 1);
+                return { level: next, cap: up ? next : cap, up: false };
+              })
+            }
+            onIncline={() =>
+              setQuality((q) =>
+                q.level < q.cap ? { ...q, level: q.level + 1, up: true } : q,
+              )
+            }
+          />
+        )}
         <Safe>
           <Suspense fallback={null}>
             <Rig still={still} theme={theme} />
@@ -233,7 +254,8 @@ export default function Stage({
             {!still && <Inside theme={theme} phone={phone} />}
             {!still && <Projects phone={phone} />}
             <Lens theme={theme} rich={rich} still={still} sky={sky} />
-            <Ready theme={theme} />
+            <Soon theme={theme} />
+            <Warm samples={rich ? 4 : 2} />
             {TEST && <Shoot />}
           </Suspense>
         </Safe>
@@ -249,5 +271,5 @@ if (
 )
   void import('@theatre/studio').then((m) => m.default.initialize());
 
-useGLTF.preload('/film/hall.glb');
-useGLTF.preload('/film/desk.glb');
+useGLTF.preload(file('hall.glb'));
+useGLTF.preload(file('desk.glb'));
