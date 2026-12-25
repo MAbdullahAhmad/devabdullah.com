@@ -1,14 +1,14 @@
 {
   "dark": {
-    "hall": 11.011,
-    "deskOn": 1.755,
-    "deskOff": 1.747,
-    "floor": 3.985
+    "hall": 11.751,
+    "deskOn": 1.511,
+    "deskOff": 1.506,
+    "floor": 3.024
   },
   "light": {
-    "hall": 2.207,
-    "deskOn": 2.797,
-    "deskOff": 2.845,
-    "floor": 3.0
+    "hall": 2.166,
+    "deskOn": 2.74,
+    "deskOff": 2.768,
+    "floor": 2.904
   }
 }

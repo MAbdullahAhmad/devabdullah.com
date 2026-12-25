@@ -23,6 +23,7 @@ import { FLOOR, HERO_X } from './framing';
 import { caustics, noise } from './glsl';
 import { Bubbles, Ground } from './Ground';
 import { look, mix, type ThemeName } from './palette';
+import { during } from './motion';
 import { film } from './store';
 import { heroTrack, insideTrack, waterTrack } from './timeline';
 
@@ -134,6 +135,7 @@ function Sky({ ref }: { ref: Ref<Mesh> }) {
           uB: { value: new Color() },
           uC: { value: new Color() },
           uGain: { value: 1 },
+          uSpace: { value: 0 },
         },
         vertexShader: /* glsl */ `
           varying vec2 vUv;
@@ -144,7 +146,7 @@ function Sky({ ref }: { ref: Ref<Mesh> }) {
         fragmentShader: /* glsl */ `
           precision highp float;
           varying vec2 vUv;
-          uniform float uTime, uNight, uGain;
+          uniform float uTime, uNight, uGain, uSpace;
           uniform vec3 uA, uB, uC;
           ${noise}
           void main() {
@@ -164,6 +166,8 @@ function Sky({ ref }: { ref: Ref<Mesh> }) {
             float star = step(0.9965, hash21(floor(p * 130.0)));
             night += star * smoothstep(0.1, 0.9, p.y) * 0.9;
             vec3 col = mix(day, night, uNight) * uGain;
+            float far = step(0.9988, hash21(floor(p * 420.0)));
+            col = mix(col, vec3(0.0022, 0.0022, 0.0045) + far * 0.6, uSpace);
             gl_FragColor = vec4(col, 1.0);
           }`,
       }),
@@ -178,6 +182,8 @@ function Sky({ ref }: { ref: Ref<Mesh> }) {
     u.uB!.value.copy(look.skyB);
     u.uC!.value.copy(look.skyC);
     u.uGain!.value = look.skyGain;
+    u.uSpace!.value =
+      during(80.4, 81.7, film.time) * (1 - during(90, 91, film.time));
   });
   return (
     <group position={[OPENING[0], OPENING[1], OPENING[2] - 10.5]}>
@@ -380,7 +386,7 @@ function Dust({ count }: { count: number }) {
           varying float vA;
           void main() {
             float d = length(gl_PointCoord - 0.5);
-            gl_FragColor = vec4(vec3(0.7, 0.9, 1.0), smoothstep(0.5, 0.0, d) * vA * uGain);
+            gl_FragColor = vec4(vec3(0.95, 0.96, 1.0), smoothstep(0.5, 0.0, d) * vA * uGain);
           }`,
       }),
     [],

@@ -68,7 +68,7 @@ const physical = (o: ConstructorParameters<typeof MeshPhysicalMaterial>[0]) =>
 
 /** At 3 am the big screens are asleep. */
 const awake = () =>
-  1 - 0.93 * during(67, 68, film.time) * (1 - during(75.2, 76.4, film.time));
+  1 - 0.93 * during(67, 68, film.time) * (1 - during(76.4, 77.6, film.time));
 
 function useMaterials(theme: ThemeName) {
   const shots = useTexture([leads.src, inbox.src, car.src, kiosk.src]);
@@ -108,7 +108,7 @@ function useMaterials(theme: ThemeName) {
     phone.userData = { home, lock, chat };
     phone.onBeforeRender = () => {
       const t = film.time;
-      phone.emissiveMap = t < 67.6 || t > 76 ? home : t < 71.4 ? lock : chat;
+      phone.emissiveMap = t < 67.6 || t > 77.2 ? home : t < 72.6 ? lock : chat;
     };
     return {
       screenDisplay: display,
@@ -359,9 +359,9 @@ export function Devices({
       if (name === 'phone') {
         // it comes to the front for the night and for the conversation
         const t = film.time;
-        const up = during(67.2, 68.4, t) * (1 - during(75.1, 76.1, t));
+        const up = during(67.2, 68.4, t) * (1 - during(76.3, 77.3, t));
         if (up > 0) {
-          const talk = during(71, 71.9, t);
+          const talk = during(72.2, 73.1, t);
           const tall = size.width / size.height < 0.95;
           lift.set(
             mix(tall ? 0.9 : 1.6, tall ? -0.75 : -1.12, talk),

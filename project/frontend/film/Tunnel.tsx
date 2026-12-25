@@ -27,7 +27,7 @@ const START = 68;
 const Y = 34;
 
 const glass = new MeshPhysicalMaterial({
-  color: '#070a38',
+  color: '#0b0c10',
   roughness: 0.05,
   metalness: 0.35,
   clearcoat: 1,
@@ -67,7 +67,7 @@ const lines = new ShaderMaterial({
       float seam = smoothstep(0.2, 0.06, gap);
       vec3 c = mix(uLow, uHigh, 0.18 + 0.82 * run) + vec3(1.6, 0.3, 0.7) * spark;
       c *= mix(0.55, 1.0, smoothstep(0.0, 34.0, d));
-      gl_FragColor = vec4(mix(vec3(0.004, 0.005, 0.05), c, seam) * uOn, 1.0);
+      gl_FragColor = vec4(mix(vec3(0.004, 0.004, 0.008), c, seam) * uOn, 1.0);
     }`,
 });
 
@@ -144,8 +144,8 @@ export function Tunnel() {
     u.uTime!.value = c;
     u.uHead!.value = camera.position.z;
     u.uOn!.value = during(9.7, 10.7, t);
-    u.uLow!.value.set('#1d2fd8');
-    u.uHigh!.value.setRGB(1.5, 1.6, 3);
+    u.uLow!.value.setRGB(0.2, 0.21, 0.34);
+    u.uHigh!.value.setRGB(1.7, 1.75, 2.1);
   });
   const length = DEEP * CELL;
   return (

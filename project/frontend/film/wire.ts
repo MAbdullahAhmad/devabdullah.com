@@ -6,10 +6,10 @@ import {
   type Vector3,
 } from 'three';
 
-export function wire(points: Vector3[], r = 0.012) {
+export function wire(points: Vector3[], r = 0.012, steps = 40) {
   return new TubeGeometry(
     new CatmullRomCurve3(points, false, 'catmullrom', 0.2),
-    40,
+    steps,
     r,
     8,
   );

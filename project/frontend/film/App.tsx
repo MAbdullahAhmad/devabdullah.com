@@ -240,7 +240,7 @@ const inject = (s: { vertexShader: string; uniforms: object }) => {
     );
 };
 const shardMaterial = new MeshPhysicalMaterial({
-  color: '#0c1056',
+  color: '#14151c',
   roughness: 0.07,
   metalness: 0.3,
   clearcoat: 1,
@@ -256,7 +256,7 @@ shardDepth.onBeforeCompile = inject;
 const boxMaterials = PARTS.map(
   () =>
     new MeshPhysicalMaterial({
-      color: '#0c1056',
+      color: '#14151c',
       roughness: 0.06,
       metalness: 0.3,
       clearcoat: 1,
@@ -270,7 +270,7 @@ const core = new MeshBasicMaterial({ color: '#ff3b52' });
 const wires = LINKS.map(wireMaterial);
 const tangleMaterial = wireMaterial();
 const RED = new Color(2.2, 0.24, 0.4);
-const ICE = new Color(1.6, 1.7, 2.8);
+const ICE = new Color(1.8, 1.85, 2.2);
 const near = (k: number) => smooth((k - 0.4) / 0.5);
 
 /** The app that was built in a hurry. It rolls along the route and grows,
@@ -454,7 +454,7 @@ export function App({ theme, phone }: { theme: ThemeName; phone: boolean }) {
         : hot * (0.05 + 0.03 * Math.sin(c * 14 + i));
       const settle = done ? 1 - during(p.at + 0.1, p.at + 0.2, built) : 0;
       if (settle > 0) {
-        m.emissive.set('#5a6cff');
+        m.emissive.set('#8fa0ff');
         m.emissiveIntensity = settle * 0.9;
       }
       m.envMapIntensity = mix(2.4, 1.6, look.day);
@@ -491,7 +491,7 @@ export function App({ theme, phone }: { theme: ThemeName; phone: boolean }) {
       const from = Math.max(PARTS[a]!.at, PARTS[b]!.at) + 0.1;
       x.uDraw!.value = during(from, from + 0.08, built);
       x.uTime!.value = c;
-      x.uColor!.value.set(day ? '#1b2a9e' : '#7380ff');
+      x.uColor!.value.set(day ? '#3a3b46' : '#a4a8c2');
       if (day) x.uPulse!.value.set('#ff5f92');
       else x.uPulse!.value.copy(ICE);
       w.visible = x.uDraw!.value > 0.001;
@@ -501,7 +501,7 @@ export function App({ theme, phone }: { theme: ThemeName; phone: boolean }) {
       x.uDraw!.value = during(26, 37, t);
       x.uTime!.value = c * (1 + hot * 3);
       x.uAlpha!.value = (1 - 0.75 * crack) * (1 - during(0.02, 0.2, fly));
-      x.uColor!.value.set(day ? '#5060f0' : '#4c5cff').lerp(RED, hot);
+      x.uColor!.value.set(day ? '#6d6f80' : '#8d91ab').lerp(RED, hot);
       x.uPulse!.value.copy(ICE).lerp(RED, hot);
       knots.current.visible = x.uAlpha!.value > 0.01 && t < 43;
     }
@@ -548,8 +548,8 @@ export function App({ theme, phone }: { theme: ThemeName; phone: boolean }) {
         });
       mob.instanceMatrix.needsUpdate = true;
       const paint = mob.material as MeshBasicMaterial;
-      if (built > 0.1) paint.color.set(day ? '#ff5f92' : '#c9d0ff');
-      else paint.color.set(day ? '#2f43ea' : '#aab4ff').lerp(RED, hot);
+      if (built > 0.1) paint.color.set(day ? '#ff5f92' : '#e4e6f2');
+      else paint.color.set(day ? '#33343f' : '#d5d8e8').lerp(RED, hot);
     }
   });
 

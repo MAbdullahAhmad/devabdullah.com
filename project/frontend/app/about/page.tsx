@@ -3,7 +3,10 @@ import { join } from 'node:path';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { Cover, Over, Scene } from '@/components/Cover';
+import { Button } from '@/components/ui/button';
 import { education, jobs } from '@/content/profile';
+import { stills } from '@/content/stills';
 
 export const metadata: Metadata = {
   title: 'About',
@@ -36,100 +39,99 @@ const rules = [
 export default function About() {
   return (
     <>
-      <section className="wrap case-head">
-        <div
-          className={hasPhoto ? 'split' : undefined}
-          style={{ alignItems: 'end' }}
-        >
-          {hasPhoto && (
-            <div className="portrait">
+      <Cover still={stills.about}>
+        <h1>I like the part where it goes wrong.</h1>
+        <p className="lead mt-6">
+          I’m Abdullah Ahmad, an AI and full-stack engineer in Lahore. I lead
+          engineering at EigenSol, where I still write a great deal of the code.
+        </p>
+      </Cover>
+      <Over>
+        <section className="wrap sec">
+          <div className={hasPhoto ? 'split' : undefined}>
+            {hasPhoto && (
               <Image
                 src="/abdullah.webp"
                 width={796}
                 height={796}
                 alt="Abdullah Ahmad outdoors in a dark green jacket, arms folded"
-                priority
-                sizes="(max-width: 960px) 100vw, 42vw"
-                style={{ width: '100%' }}
+                sizes="(max-width: 960px) 92vw, 40vw"
+                className="w-full rounded-[var(--radius-panel)]"
               />
-            </div>
-          )}
-          <div>
-            <h1 style={{ fontSize: 'clamp(2.7rem,6.2vw,6rem)' }}>
-              I like the part where it goes wrong.
-            </h1>
-            <div className="lead stack" style={{ marginTop: 32 }}>
-              <p>
-                I’m Abdullah Ahmad, an AI and full-stack engineer in Lahore. I
-                lead engineering at EigenSol, where I still write a great deal
-                of the code.
-              </p>
-              <p>
-                I started in 2018 as an intern in Bahawalpur, with PHP and a box
-                of Arduinos. Hospitals, law firms, hotels, truckers and car
-                tuners came later. They taught me the same lesson in different
-                accents: software is judged on its worst morning, not its best
-                demo.
-              </p>
-            </div>
+            )}
+            <p className="font-display text-[clamp(1.6rem,2.7vw,2.7rem)] leading-[1.24] tracking-[-.012em]">
+              I started in 2018 as an intern in Bahawalpur, with PHP and a box
+              of Arduinos. Hospitals, law firms, hotels, truckers and car tuners
+              came later. They taught me the same lesson in different accents:
+              software is judged on its worst morning, not its best demo.
+            </p>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="sec deep">
-        <div className="wrap">
-          <h2>How I work</h2>
-          <div className="decisions">
-            {rules.map(([t, d]) => (
-              <div key={t}>
-                <h3>{t}</h3>
-                <p className="body quiet" style={{ marginTop: 10 }}>
-                  {d}
-                </p>
-              </div>
-            ))}
+        <section className="scene night">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 opacity-55 blur-[10px] [&_picture]:block [&_picture]:h-full"
+          >
+            <Scene still={stills.window} sizes="50vw" />
           </div>
-        </div>
-      </section>
-
-      <section className="sec">
-        <div className="wrap">
-          <h2>Where I’ve worked</h2>
-          <ol className="years">
-            {jobs.map((j) => (
-              <li key={j.from}>
-                <span className="y num">{j.from}</span>
-                <div>
-                  <h3>
-                    {j.title}, {j.company}
+          <div className="wrap sec">
+            <h2>How I work</h2>
+            <div className="mt-12 grid gap-4 md:grid-cols-2 md:gap-6">
+              {rules.map(([t, d]) => (
+                <div key={t} className="glass p-7 md:p-10">
+                  <h3 className="font-display text-[clamp(1.6rem,2.3vw,2.2rem)] leading-tight font-normal tracking-[-.015em]">
+                    {t}
                   </h3>
-                  <p className="small quiet">{j.dates}</p>
-                  <p className="body" style={{ marginTop: 10 }}>
-                    {j.line}
-                  </p>
+                  <p className="mt-4 text-ink/85">{d}</p>
                 </div>
-              </li>
-            ))}
-            {education.map((e) => (
-              <li key={e.title}>
-                <span className="quiet">{e.dates}</span>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="wrap sec">
+          <h2>Where I’ve worked</h2>
+          <ol className="mt-12 grid gap-4">
+            {jobs.map((j) => (
+              <li
+                key={j.from}
+                className="glass grid gap-x-10 gap-y-3 p-6 md:grid-cols-[7.5rem_minmax(0,4fr)_minmax(0,6fr)] md:p-9"
+              >
+                <p className="num font-display text-[clamp(1.9rem,2.8vw,2.8rem)] leading-none">
+                  {j.from}
+                </p>
                 <div>
-                  <h3>{e.title}</h3>
-                  <p className="quiet">{e.place}</p>
+                  <h3>{j.company}</h3>
+                  <p className="quiet">{j.title}</p>
+                  <p className="small quiet mt-1">{j.dates}</p>
                 </div>
+                <p>{j.line}</p>
               </li>
             ))}
           </ol>
-          <div className="row" style={{ marginTop: 36 }}>
-            <Link className="btn go" href="/work">
-              See the work
-            </Link>
-            <Link className="btn" href="/resume">
-              Read the résumé
-            </Link>
+          <h2 className="mt-[var(--gap)] text-[clamp(2rem,3.6vw,3.4rem)]">
+            Where I studied
+          </h2>
+          <ul className="mt-9 grid gap-4 md:grid-cols-2">
+            {education.map((e) => (
+              <li key={e.title} className="glass p-6 md:p-9">
+                <h3>{e.title}</h3>
+                <p className="quiet mt-1">{e.place}</p>
+                <p className="small quiet mt-1">{e.dates}</p>
+              </li>
+            ))}
+          </ul>
+          <div className="row mt-10">
+            <Button asChild kind="main">
+              <Link href="/work">See the work</Link>
+            </Button>
+            <Button asChild>
+              <Link href="/resume">Read the résumé</Link>
+            </Button>
           </div>
-        </div>
-      </section>
+        </section>
+      </Over>
     </>
   );
 }

@@ -2,8 +2,8 @@
 
 import { useFrame } from '@react-three/fiber';
 import { useRef, type ReactNode, type Ref } from 'react';
-import { type Group, type Mesh, type Texture } from 'three';
-import { block, paint } from './materials';
+import { type Group, type Material, type Mesh, type Texture } from 'three';
+import { block, card, paint } from './materials';
 import { during } from './motion';
 import { mix } from './palette';
 import { Sheet } from './Sheet';
@@ -66,11 +66,11 @@ export function Board({
   return (
     <group ref={ref}>
       <mesh
-        geometry={block(w + 0.34, h + 0.34, 0.34, 0.16)}
-        material={paint.navy}
+        geometry={card(w + 0.3, h + 0.3, 0.3, 0.28)}
+        material={paint.graphite}
         castShadow
       />
-      <group position={[0, 0, 0.185]}>
+      <group position={[0, 0, 0.158]}>
         <Sheet ref={sheet} map={map} w={w} h={h} radius={0.14} order={order} />
       </group>
     </group>
@@ -78,19 +78,19 @@ export function Board({
 }
 
 /** A low glossy step that everything on a stop stands on. */
-export function Step({ w, d }: { w: number; d: number }) {
+export function Step({ w, d, tone }: { w: number; d: number; tone: Material }) {
   return (
     <>
       <mesh
         geometry={block(w, 0.5, d, 0.2)}
-        material={paint.blue}
+        material={tone}
         position={[0, 0.12, 0]}
         castShadow
         receiveShadow
       />
       <mesh
         geometry={block(w - 0.7, 0.3, d - 0.7, 0.12)}
-        material={paint.navy}
+        material={paint.graphite}
         position={[0, 0.3, 0]}
         receiveShadow
       />

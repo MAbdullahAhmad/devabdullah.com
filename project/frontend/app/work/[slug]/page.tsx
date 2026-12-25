@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Cover, Over, Scene } from '@/components/Cover';
 import { Pullback } from '@/components/Pullback';
 import { Car } from '@/components/moments/Car';
 import { Drone } from '@/components/moments/Drone';
@@ -10,16 +11,18 @@ import { Room } from '@/components/moments/Room';
 import { Route } from '@/components/moments/Route';
 import { Terminal } from '@/components/moments/Terminal';
 import { Vault } from '@/components/moments/Vault';
+import { Button } from '@/components/ui/button';
 import { cases, getCase } from '@/content/cases';
+import { caseStill } from '@/content/stills';
 
-const demo: Record<string, { node: React.ReactNode; tone: string }> = {
-  carrierscout: { node: <Race />, tone: '' },
-  eigendots: { node: <Route />, tone: 'deep' },
-  htask: { node: <Room />, tone: '' },
-  '1016-visualizer': { node: <Car />, tone: 'mist' },
-  talosian: { node: <Vault />, tone: 'deep' },
-  eigenpipe: { node: <Terminal />, tone: '' },
-  'object-following-drone': { node: <Drone />, tone: '' },
+const demo: Record<string, { node: React.ReactNode; dark?: boolean }> = {
+  carrierscout: { node: <Race /> },
+  eigendots: { node: <Route />, dark: true },
+  htask: { node: <Room /> },
+  '1016-visualizer': { node: <Car /> },
+  talosian: { node: <Vault />, dark: true },
+  eigenpipe: { node: <Terminal /> },
+  'object-following-drone': { node: <Drone /> },
 };
 
 export const dynamicParams = false;
@@ -39,125 +42,161 @@ export default async function Case({ params }: Props) {
   const next = cases[(cases.indexOf(c) + 1) % cases.length]!;
   const [first, ...rest] = c.shots;
   const d = demo[slug]!;
-  // The drone and the visualizer already open with their own picture.
+  const still = caseStill[slug]!;
+  const nextStill = caseStill[next.slug]!;
+  // The drone already opens with its own picture further down.
   const lead = slug !== 'object-following-drone' ? first : undefined;
 
   return (
     <article>
-      <header className="wrap case-head">
-        <h1>{c.headline}</h1>
-        <div className="hero-foot">
-          <p className="lead">
-            <strong>{c.name}.</strong> {c.summary}
-          </p>
-          {c.live && (
-            <a className="btn go" href={c.live.href}>
-              {c.live.label}
-            </a>
-          )}
-        </div>
-        <dl className="facts">
-          <div>
-            <dt>What it is</dt>
-            <dd className="quiet">{c.what}</dd>
+      <Cover still={still}>
+        <h1
+          className={
+            still.side
+              ? undefined
+              : 'md:max-w-[8.6em]! md:text-[clamp(2.7rem,4.9vw,5.2rem)]!'
+          }
+        >
+          {c.headline}
+        </h1>
+        <p className="lead mt-6">
+          <strong>{c.name}.</strong> {c.summary}
+        </p>
+        {c.live && (
+          <div className="mt-7">
+            <Button asChild kind="main">
+              <a href={c.live.href}>{c.live.label}</a>
+            </Button>
           </div>
-          <div>
-            <dt>My part</dt>
-            <dd className="quiet">{c.part}</dd>
-          </div>
-          <div>
-            <dt>Built with</dt>
-            <dd className="quiet">{c.stack}</dd>
-          </div>
-        </dl>
-      </header>
+        )}
+      </Cover>
 
-      {lead && !lead.tall && (
-        <div className="wrap">
-          <Pullback {...lead} from={1.5} />
-        </div>
-      )}
-
-      <section className="sec">
-        <div className="wrap split" style={{ alignItems: 'start' }}>
-          <h2>The situation</h2>
-          <div className="stack lead">
-            {c.situation.map((t) => (
-              <p key={t}>{t}</p>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="sec deep">
-        <div className="wrap">
-          <h2 className="sr">What could go wrong</h2>
-          <p className="risk">{c.risk}</p>
-        </div>
-      </section>
-
-      <section className="sec">
-        <div className="wrap">
-          <h2>What I decided</h2>
-          <div className="decisions">
-            {c.decisions.map((x) => (
-              <div key={x.title}>
-                <h3>{x.title}</h3>
-                <p className="body quiet" style={{ marginTop: 10 }}>
-                  {x.text}
-                </p>
+      <Over>
+        <div className="wrap pt-[clamp(20px,5vw,80px)]">
+          <dl className="glass grid gap-6 p-7 md:grid-cols-3 md:gap-12 md:p-10">
+            {[
+              ['What it is', c.what],
+              ['My part', c.part],
+              ['Built with', c.stack],
+            ].map(([k, v]) => (
+              <div key={k}>
+                <dt className="font-[620]">{k}</dt>
+                <dd className="quiet mt-1">{v}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
-      </section>
 
-      <section className={`sec ${d.tone}`}>
-        <div className="wrap">
-          <h2 style={{ marginBottom: 'clamp(32px,4vw,56px)' }}>Try it</h2>
-          {d.node}
-        </div>
-      </section>
-
-      {rest.length > 0 && (
         <section className="sec">
-          <div className="wrap shots">
-            {rest.map((s) => (
-              <figure key={s.alt} className={s.tall ? 'tall' : undefined}>
-                <Image
-                  src={s.src}
-                  alt={s.alt}
-                  sizes={s.tall ? '420px' : '100vw'}
-                  style={{ width: '100%' }}
-                />
-                <figcaption>{s.caption}</figcaption>
-              </figure>
-            ))}
+          <div className="wrap split items-start!">
+            <h2>The situation</h2>
+            <div className="stack lead">
+              {c.situation.map((t) => (
+                <p key={t}>{t}</p>
+              ))}
+            </div>
           </div>
         </section>
-      )}
 
-      <section className="sec mist">
-        <div className="wrap split" style={{ alignItems: 'start' }}>
-          <h2>Where it stands</h2>
-          <div className="stack lead">
-            {c.result.map((t) => (
-              <p key={t}>{t}</p>
-            ))}
+        {lead && !lead.tall && (
+          <div className="wrap">
+            <Pullback {...lead} from={1.5} />
           </div>
-        </div>
-      </section>
+        )}
 
-      <section className="sec">
-        <div className="wrap">
-          <Link className="next" href={`/work/${next.slug}`}>
-            <p className="who" style={{ margin: '0 0 14px' }}>
-              Next story: {next.name}
-            </p>
-            <h2>{next.headline}</h2>
-          </Link>
-        </div>
-      </section>
+        {/* the risk, said over the same scene out of focus */}
+        <section className="scene night mt-[var(--gap)]" data-side={still.side}>
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 opacity-60 blur-[14px] [&_picture]:block [&_picture]:h-full"
+          >
+            <Scene still={still} sizes="50vw" />
+          </div>
+          <div className="wrap flex min-h-[86svh] items-center py-24">
+            <div className={still.side ? 'md:ml-auto md:w-[62%]' : undefined}>
+              <h2 className="sr">What could go wrong</h2>
+              <p className="read">{c.risk}</p>
+            </div>
+          </div>
+        </section>
+
+        <section className="sec">
+          <div className="wrap">
+            <h2>What I decided</h2>
+            <div className="mt-12 grid gap-4 md:grid-cols-2 md:gap-6">
+              {c.decisions.map((x, i) => (
+                <div
+                  key={x.title}
+                  className={`glass p-7 md:p-10 ${
+                    c.decisions.length % 2 && i === c.decisions.length - 1
+                      ? 'md:col-span-2'
+                      : ''
+                  }`}
+                >
+                  <h3 className="font-display text-[clamp(1.6rem,2.3vw,2.2rem)] leading-tight font-normal tracking-[-.015em]">
+                    {x.title}
+                  </h3>
+                  <p className="body quiet mt-4">{x.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className={d.dark ? 'sec deep' : 'pb-[var(--gap)]'}>
+          <div className="wrap">
+            <h2 className="mb-[clamp(32px,4vw,56px)]">Try it</h2>
+            {d.node}
+          </div>
+        </section>
+
+        {rest.length > 0 && (
+          <section className={d.dark ? 'sec' : 'pb-[var(--gap)]'}>
+            <div className="wrap shots">
+              {rest.map((s) => (
+                <figure key={s.alt} className={s.tall ? 'tall' : undefined}>
+                  <div className="glass rounded-[clamp(18px,2.4vw,36px)] p-[clamp(6px,.8vw,12px)]">
+                    <Image
+                      src={s.src}
+                      alt={s.alt}
+                      sizes={
+                        s.tall ? '420px' : '(max-width: 1680px) 92vw, 1560px'
+                      }
+                      className="w-full rounded-[clamp(13px,1.8vw,26px)]"
+                    />
+                  </div>
+                  <figcaption>{s.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className={d.dark && !rest.length ? 'sec' : 'pb-[var(--gap)]'}>
+          <div className="wrap split items-start!">
+            <h2>Where it stands</h2>
+            <div className="stack lead">
+              {c.result.map((t) => (
+                <p key={t}>{t}</p>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <Link
+          href={`/work/${next.slug}`}
+          data-side={nextStill.side}
+          className="scene night -mb-[clamp(28px,4vw,56px)]"
+        >
+          <Scene still={nextStill} />
+          <div className="wrap flex min-h-[92svh] flex-col justify-end pt-24 pb-[clamp(72px,10vw,150px)]">
+            <div className={nextStill.side ? 'md:ml-auto md:w-1/2' : undefined}>
+              <p className="lead">Next story: {next.name}</p>
+              <h2 className="mt-4 max-w-[13em]">{next.headline}</h2>
+            </div>
+          </div>
+        </Link>
+      </Over>
     </article>
   );
 }

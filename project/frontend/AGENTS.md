@@ -5,9 +5,10 @@
 - Voice: first person, plain sentences, real situations. No slogans that could
   belong to anyone. No words such as "tailored", "seamless" or "cutting-edge".
 - Personal content stays in `content/`.
-- Colors: navy and white. Green means live, done or the main action. Red only
-  means refused. No orange.
-- Type: Archivo. Wide for statements, narrow for figures.
+- Colors: near-black and white with clear glass; real colors on real things.
+  Blue is only for the main button in the light theme, rose only for small
+  lights and marks. The hero, tunnel, space and page covers are always dark.
+- Type: Gloock for headings, Instrument Sans for text.
 - Motion answers the visitor or shows how something works. Respect reduced
   motion.
 - Label sample screens, stock photos and simulations.

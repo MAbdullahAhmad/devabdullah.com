@@ -14,6 +14,8 @@ export const film = {
   time: 0,
   /** height of the water */
   level: -7.7,
+  /** out in space: the hall is not drawn */
+  space: false,
   /** inside the display: distance to what the camera looks at, else 0 */
   focus: 0,
   /** how deep the sharp part of the picture is around that distance */
@@ -42,4 +44,4 @@ export function placeOf(second: number) {
 /** The second at which the camera is home and the plain sections begin.
  *  The same as `beats.rest` in the timeline, kept here so that pages without
  *  the film don't have to load it. */
-export const REST = 85.4;
+export const REST = 93.8;

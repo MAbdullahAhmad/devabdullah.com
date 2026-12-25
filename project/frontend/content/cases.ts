@@ -44,7 +44,7 @@ export const cases: CaseStudy[] = [
     slug: 'carrierscout',
     name: 'CarrierScout',
     what: 'Freight carrier search and sales pipeline',
-    headline: 'One index. 38.3 ms became 9.0.',
+    headline: 'One index. 38.3\u00a0ms became 9.0.',
     summary:
       'Freight teams search federal carrier records, check who is allowed to drive, and turn the good ones into leads on the same screen.',
     situation: [

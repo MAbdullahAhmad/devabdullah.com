@@ -9,6 +9,7 @@ import {
   type Group,
   type Material,
   type Mesh,
+  type Texture,
 } from 'three';
 import parts from '@/content/car.json';
 import { paint } from './materials';
@@ -70,7 +71,7 @@ export function CarPiece({
         key={m.uuid}
         geometry={m.geometry}
         material={
-          name === 'paint' && body ? body : (FINISH[name] ?? paint.navy)
+          name === 'paint' && body ? body : (FINISH[name] ?? paint.graphite)
         }
         castShadow
       />
@@ -101,7 +102,7 @@ function bill(n: number) {
   c.width = 900;
   c.height = 760;
   const x = c.getContext('2d')!;
-  x.fillStyle = '#0a0c30';
+  x.fillStyle = '#141418';
   x.fillRect(0, 0, 900, 760);
   x.textBaseline = 'middle';
   const row = (a: string, b: string, y: number, font: string, ink: string) => {
@@ -116,17 +117,17 @@ function bill(n: number) {
   ORDER.forEach((p, i) => {
     const on = i < n;
     const y = 196 + i * 92;
-    x.fillStyle = 'rgba(165,173,255,.18)';
+    x.fillStyle = 'rgba(255,255,255,.14)';
     x.fillRect(62, y - 46, 776, 2);
     row(
       p.name,
       on ? money(p.price) : 'Add',
       y,
       `${on ? 560 : 480} 42px ${SANS}`,
-      on ? '#ffffff' : '#6f78c8',
+      on ? '#ffffff' : '#7d7e8a',
     );
   });
-  x.fillStyle = '#2f43ea';
+  x.fillStyle = '#d42b2b';
   x.beginPath();
   x.roundRect(36, 580, 828, 142, 34);
   x.fill();
@@ -144,11 +145,12 @@ function bill(n: number) {
 }
 
 /** 1016: carbon parts fly in and fit; the price follows each one. */
-export function Car() {
+export function Car({ screen }: { screen: Texture }) {
   const pieces = useCar();
   const refs = useRef<(Group | null)[]>([]);
   const table = useRef<Group>(null);
   const board = useRef<Group>(null);
+  const wall = useRef<Group>(null);
   const face = useRef<Mesh>(null);
   const bills = useMemo(
     () => Array.from({ length: ORDER.length + 1 }, (_, i) => bill(i)),
@@ -186,22 +188,27 @@ export function Car() {
       if (p.name.startsWith('wheel')) g.rotation.set(0, 0, (1 - up) * 9);
     });
     if (face.current) sheetOf(face.current).uMap!.value = bills[n];
+    if (wall.current)
+      wall.current.position.y = mix(-3.4, 5.3, risen(me.from, 0.1));
     if (board.current) {
-      board.current.position.y = mix(-3, 5.3, risen(me.from, 0.25));
+      board.current.position.y = mix(-3, 4.5, risen(me.from, 0.25));
       board.current.rotation.y = -0.2 + Math.sin(c * 0.5) * 0.02;
     }
   });
 
   return (
     <Stop {...me}>
-      <Step w={15} d={10} />
-      <group ref={board} position={[3.7, 0, -3.6]}>
-        <Board sheet={face} map={bills[0]!} w={4.6} h={3.88} />
+      <Step w={15} d={10} tone={paint.silver} />
+      <group position={[-1.7, 0, -4]}>
+        <Board ref={wall} map={screen} w={7.6} h={4.56} />
+      </group>
+      <group ref={board} position={[4.55, 0, -2.5]}>
+        <Board sheet={face} map={bills[0]!} w={3.7} h={3.12} />
       </group>
       <group ref={table} position={[-0.6, 0, 0.9]}>
         <mesh
           position={[0, -0.2, 0]}
-          material={paint.navy}
+          material={paint.graphite}
           receiveShadow
           castShadow
         >

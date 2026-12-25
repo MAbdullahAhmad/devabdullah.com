@@ -50,7 +50,11 @@ export const stops = [
 export const LOOKS_AT = { x: 11, z: -148 } as const;
 export const looks = [
   { name: 'EigenDots', text: 'Nine channels meeting in one place.', at: 29 },
-  { name: 'KidGround', text: 'Bright blocks for classroom games.', at: 30.2 },
+  {
+    name: 'KidGround',
+    text: 'Big, bright and loud, because its players are in kindergarten.',
+    at: 30.2,
+  },
   {
     name: 'A2 Properties',
     text: 'A calm skyline for homes in Dubai.',
@@ -109,35 +113,47 @@ export const built = [
 export const after = {
   night: {
     title: '3 am. A server stops.',
-    text: 'The others take its visitors, and a fresh copy starts by itself. The phone stays quiet.',
+    text: 'Nobody has to wake up. The others take over, and a fresh copy starts by itself.',
     from: 67.4,
-    to: 71,
+    to: 72.2,
+    /** what happens on the desk, as it happens */
+    steps: [
+      { text: 'Five servers, all answering.', tone: 'ok', from: 68, to: 68.7 },
+      { text: 'Server 4 stops answering.', tone: 'bad', from: 68.7, to: 69.6 },
+      {
+        text: 'The other four take its visitors.',
+        tone: 'busy',
+        from: 69.6,
+        to: 70.4,
+      },
+      { text: 'A new server 4 is running.', tone: 'ok', from: 70.4, to: 72 },
+    ],
   },
   answer: {
     title: 'AI that knows when to stop',
     text: 'It answers what it knows. When a question needs judgment, a person gets the whole conversation.',
-    from: 71.3,
-    to: 75,
+    from: 72.5,
+    to: 76.2,
   },
   showroom: {
     title: 'A showroom on a tablet',
     text: 'Turn the car, change the look, and see it before anyone cuts the carbon.',
     link: ['1016 Visualizer', '/work/1016-visualizer'],
-    from: 75.6,
-    to: 78.8,
+    from: 76.8,
+    to: 80,
   },
   world: {
     title: 'From Lahore, for clients around the world',
     text: 'So far: the United States, the United Kingdom, Europe, Saudi Arabia and the UAE.',
-    from: 79.5,
-    to: 82.9,
+    from: 84.7,
+    to: 88.3,
   },
   tools: {
     title: 'The tools drawer',
-    text: 'Small free tools will live here. It is empty for now.',
-    link: ['the tools page', '/tools'],
-    from: 83.5,
-    to: 85.7,
+    text: 'What I reach for, from Linux and PostgreSQL to Claude and a box of Arduinos.',
+    link: ['the drawer', '/tools'],
+    from: 91.8,
+    to: 94.2,
   },
 } as const;
 
@@ -149,10 +165,11 @@ export const chapters = [
   { name: 'Different looks', at: 29.6 },
   { name: 'Built to last', at: 38.4 },
   { name: 'Selected projects', at: 58.2 },
-  { name: '3 am', at: 69 },
-  { name: 'AI at work', at: 73.4 },
-  { name: 'Showroom', at: 77 },
-  { name: 'Around the world', at: 81 },
+  { name: '3 am', at: 69.2 },
+  { name: 'AI at work', at: 74.8 },
+  { name: 'Showroom', at: 78.2 },
+  { name: 'Around the world', at: 86.4 },
+  { name: 'Tools', at: 92.4 },
   { name: 'Services', to: 'services' },
   { name: 'More work', to: 'more' },
   { name: 'Skills', to: 'skills' },

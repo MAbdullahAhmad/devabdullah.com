@@ -35,6 +35,20 @@ const orange = new MeshPhysicalMaterial({
   roughness: 0.2,
   clearcoat: 1,
 });
+const cabin = new MeshPhysicalMaterial({
+  color: '#ffffff',
+  roughness: 0.18,
+  clearcoat: 1,
+});
+/** real fleets are never one color */
+const CABS = [
+  '#d8432f',
+  '#f1f0ed',
+  '#1f6fd0',
+  '#f0772f',
+  '#2b2d36',
+  '#149e90',
+].map((c) => new Color(c));
 const cargo = new MeshPhysicalMaterial({
   color: '#ffffff',
   roughness: 0.3,
@@ -80,7 +94,7 @@ export function Trucks({ screen }: { screen: Texture }) {
   });
   const count = COLS * ROWS;
   const lit = useMemo(
-    () => ({ on: new Color('#ffffff'), off: new Color('#5a64c8') }),
+    () => ({ on: new Color('#ffffff'), off: new Color('#6d6e79') }),
     [],
   );
 
@@ -113,6 +127,7 @@ export function Trucks({ screen }: { screen: Texture }) {
         i === HIT
           ? 0
           : during(at.x - 0.4, at.x + 0.5, x) * during(0.05, 0.1, q);
+      cabs.current?.setColorAt(i, CABS[(i * 5 + 1) % CABS.length]!);
       boxes.current?.setColorAt(i, tint.lerpColors(lit.on, lit.off, quiet));
     }
     for (const r of [boxes, cabs, darks])
@@ -150,7 +165,7 @@ export function Trucks({ screen }: { screen: Texture }) {
 
   return (
     <Stop {...me}>
-      <Step w={15} d={10.4} />
+      <Step w={15} d={10.4} tone={paint.coral} />
       <group position={[0.9, 0, -3.3]}>
         <Board ref={board} map={screen} w={11.2} h={7} />
       </group>
@@ -176,7 +191,7 @@ export function Trucks({ screen }: { screen: Texture }) {
       />
       <instancedMesh
         ref={cabs}
-        args={[geo('truck_cab'), paint.blue, count]}
+        args={[geo('truck_cab'), cabin, count]}
         castShadow
         frustumCulled={false}
       />

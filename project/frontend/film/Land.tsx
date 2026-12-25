@@ -518,7 +518,17 @@ const SHAPES = [
   new SphereGeometry(0.5, 40, 28),
   new TorusGeometry(0.42, 0.13, 20, 56),
 ];
-const FINISH = [paint.blue, paint.navy, paint.pale, paint.white] as const;
+const FINISH = [
+  paint.graphite,
+  paint.white,
+  paint.silver,
+  paint.coral,
+  paint.graphite,
+  paint.teal,
+  paint.white,
+  paint.violet,
+  paint.sand,
+] as const;
 
 /** Large quiet shapes along the way. Their long shadows give the scale. */
 function Scenery() {
@@ -607,7 +617,7 @@ function Gate() {
       <mesh material={paint.ice}>
         <torusGeometry args={[GATE.r, 0.3, 20, 120]} />
       </mesh>
-      <mesh ref={ring} material={paint.navy} castShadow>
+      <mesh ref={ring} material={paint.graphite} castShadow>
         <torusGeometry args={[GATE.r + 1.25, 0.75, 6, 48]} />
       </mesh>
     </group>

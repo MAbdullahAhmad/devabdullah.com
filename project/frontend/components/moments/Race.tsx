@@ -1,7 +1,6 @@
 'use client';
 
-import { animate, useInView, useReducedMotion } from 'motion/react';
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 const OLD = 38.3;
 const NEW = 9.0;
@@ -12,31 +11,32 @@ export function Race() {
   const root = useRef<HTMLDivElement>(null);
   const a = useRef<HTMLDivElement>(null);
   const b = useRef<HTMLDivElement>(null);
-  const seen = useInView(root, { once: true, amount: 0.6 });
-  const still = useReducedMotion();
 
-  const run = useCallback(() => {
-    if (!a.current || !b.current) return;
-    if (still) {
-      a.current.style.transform = 'scaleX(1)';
-      b.current.style.transform = `scaleX(${NEW / OLD})`;
-      return;
-    }
-    animate(
-      a.current,
-      { scaleX: [0, 1] },
-      { duration: (OLD * SLOWER) / 1000, ease: 'linear' },
-    );
-    animate(
-      b.current,
-      { scaleX: [0, NEW / OLD] },
-      { duration: (NEW * SLOWER) / 1000, ease: 'linear' },
-    );
-  }, [still]);
+  const run = () => {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (const [bar, ms] of [
+      [a.current, OLD],
+      [b.current, NEW],
+    ] as const)
+      bar?.animate(
+        { transform: ['scaleX(0)', `scaleX(${ms / OLD})`] },
+        { duration: still ? 0 : ms * SLOWER, fill: 'forwards' },
+      );
+  };
 
+  // Runs once by itself, when most of it is on the screen.
   useEffect(() => {
-    if (seen) run();
-  }, [seen, run]);
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        io.disconnect();
+        run();
+      },
+      { threshold: 0.6 },
+    );
+    if (root.current) io.observe(root.current);
+    return () => io.disconnect();
+  }, []);
 
   return (
     <div ref={root}>

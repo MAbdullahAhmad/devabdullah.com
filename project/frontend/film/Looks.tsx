@@ -46,7 +46,7 @@ function rings(n: number): Spot[] {
           Math.sin(a * 3 + r) * 0.07 + (8 - r) * 0.045,
         ],
         s: [s, s, s],
-        c: on ? '#ff6f9c' : ['#5a6cff', '#2437dc', '#aab4ff'][(i + r) % 3]!,
+        c: on ? '#ff6f9c' : ['#3a66d6', '#4fa587', '#d99143'][(i + r) % 3]!,
       });
     }
   }
@@ -134,7 +134,7 @@ function wheel(n: number): Spot[] {
         1.0,
         z,
         [0.05, 0.098, 0.19],
-        i % 6 === 0 ? '#8d9aff' : '#dfe3ff',
+        i % 6 === 0 ? '#c9cad6' : '#dfe3ff',
       );
   for (let k = 0; k < 10; k++)
     for (const side of [-1, 1])
@@ -146,7 +146,7 @@ function wheel(n: number): Spot[] {
           r,
           0.16 - 0.1 * t,
           [0.135, 0.06, 0.09],
-          i === 6 ? '#8d9aff' : '#eceeff',
+          i === 6 ? '#c9cad6' : '#eceeff',
         );
       }
   for (let i = 0; i < 16; i++)
@@ -205,14 +205,14 @@ export function Looks({ count }: { count: number }) {
       return {
         p: new Vector3(Math.cos(a) * r, Math.sin(a) * r * 0.7, -6 + next() * 8),
         s: new Vector3().setScalar(0.03 + next() * 0.05),
-        c: new Color('#8d9aff'),
+        c: new Color('#c9cad6'),
         r: 0,
       };
     });
     const gone = cloud.map((o) => ({
       p: new Vector3(o.p.x * 1.2, o.p.y * 1.2, 7),
       s: o.s,
-      c: new Color('#8d9aff'),
+      c: new Color('#c9cad6'),
       r: 0,
     }));
     const raw = [rings(count), blocks(count), skyline(count), wheel(count)].map(
@@ -296,7 +296,7 @@ export function Looks({ count }: { count: number }) {
     <>
       <mesh
         ref={disc}
-        material={paint.navy}
+        material={paint.graphite}
         position={[LOOKS_AT.x, 0.25, LOOKS_AT.z]}
         castShadow
         receiveShadow

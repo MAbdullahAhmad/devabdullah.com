@@ -1,33 +1,32 @@
 'use client';
 
-import { useGLTF } from '@react-three/drei';
+import { useGLTF, useTexture } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import {
   Color,
-  Float32BufferAttribute,
+  Euler,
+  InstancedBufferAttribute,
   Matrix4,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
+  PlaneGeometry,
   Quaternion,
-  BufferGeometry,
   ShaderMaterial,
+  SRGBColorSpace,
   Vector3,
   type Group,
   type InstancedMesh,
   type Mesh,
 } from 'three';
 import { CarPiece, useCar } from './Car';
-import land from './land.json';
-import { block, paint } from './materials';
-import { during } from './motion';
-import { look, mix, smooth } from './palette';
+import { block, card, paint } from './materials';
+import { during, rand } from './motion';
+import { mix, smooth } from './palette';
 import { after } from './scenes';
-import { CHAT, messageCard } from './screens';
-import { Sheet, sheetOf } from './Sheet';
+import { CHAT, letters, messageCard, wood } from './screens';
+import { Sheet } from './Sheet';
 import { film } from './store';
-import { Tag } from './Tag';
-import { wire, wireMaterial } from './wire';
 
 /** Draws its children only around the time they are needed. */
 function Near({
@@ -56,13 +55,12 @@ const lamps = Array.from(
   { length: SERVERS + 1 },
   () => new MeshBasicMaterial(),
 );
-const LIVE = new Color(1.1, 1.25, 2.6);
+const LIVE = new Color(0.42, 1.7, 0.85);
 const DEAD = new Color(2.6, 0.18, 0.3);
-const visits = new MeshBasicMaterial({ color: LIVE });
+const visits = new MeshBasicMaterial({ color: new Color(1.5, 1.55, 1.7) });
 
 /** One server goes dark; the others take its visitors; a new one arrives. */
 function Night() {
-  const { from, to } = after.night;
   const tall = useTall();
   const refs = useRef<(Group | null)[]>([]);
   const dots = useRef<InstancedMesh>(null);
@@ -73,13 +71,23 @@ function Night() {
     q: new Quaternion(),
   });
   const k = tall ? 0.56 : 0.74;
+  const names = useMemo(
+    () =>
+      Array.from({ length: SERVERS }, (_, i) =>
+        letters([String(i + 1)], {
+          px: 120,
+          align: 'center',
+          font: '600 120px "Instrument Sans Variable", Arial, sans-serif',
+        }),
+      ),
+    [],
+  );
   useFrame(({ clock }) => {
     const t = film.time;
     const c = clock.elapsedTime;
-    const q = (t - from) / (to - from);
-    const gone = during(0.36, 0.5, q);
-    const fresh = during(0.52, 0.68, q);
-    const leave = during(71.1, 71.9, t);
+    const gone = during(69.1, 69.8, t);
+    const fresh = during(70, 70.8, t);
+    const leave = during(72.2, 73, t);
     refs.current.forEach((g, i) => {
       if (!g) return;
       const spare = i === SERVERS;
@@ -102,11 +110,11 @@ function Night() {
         g.scale.setScalar(Math.max(0.001, 1 - off));
       }
       const l = lamps[i]!;
-      const fail = i === DOWN ? during(0.24, 0.3, q) : 0;
+      const fail = i === DOWN ? during(68.6, 68.8, t) : 0;
       const flicker = fail > 0 ? 0.5 + 0.5 * Math.sin(c * 30) : 1;
       // the ones that carry on work a little harder for a moment
       const extra =
-        i !== DOWN && !spare ? during(0.34, 0.42, q) * (1 - fresh) : 0;
+        i !== DOWN && !spare ? during(69.3, 69.8, t) * (1 - fresh) : 0;
       l.color
         .copy(LIVE)
         .lerp(DEAD, fail)
@@ -119,7 +127,7 @@ function Night() {
       const w = (i * 0.618034) % 1;
       const f = (w + c * 0.22 * (0.7 + ((i * 7) % 10) / 16)) % 1;
       let slot = i % SERVERS;
-      if (slot === DOWN && q > 0.28 && fresh < 0.9)
+      if (slot === DOWN && t > 68.8 && fresh < 0.9)
         slot = (DOWN + 1 + (i % 4)) % SERVERS;
       const x1 = (slot - 2) * 1.32;
       const e = smooth(f);
@@ -155,6 +163,15 @@ function Night() {
               position={[k2 === 1 ? -0.1 : 0, y, 0.41]}
             />
           ))}
+          <mesh position={[-0.3, -0.5, 0.415]} renderOrder={5}>
+            <planeGeometry args={[0.36 * names[i % SERVERS]!.aspect, 0.36]} />
+            <meshBasicMaterial
+              alphaMap={names[i === SERVERS ? DOWN : i]!.map}
+              transparent
+              depthWrite={false}
+              color="#d8d8e0"
+            />
+          </mesh>
           <mesh position={[0.3, -0.5, 0.415]} material={lamps[i]}>
             <circleGeometry args={[0.06, 24]} />
           </mesh>
@@ -186,7 +203,7 @@ function Answer() {
     const t = film.time;
     const c = clock.elapsedTime;
     const q = (t - from) / (to - from);
-    const leave = during(75.1, 75.9, t);
+    const leave = during(76.3, 77.1, t);
     refs.current.forEach((g, i) => {
       if (!g) return;
       const start = 0.1 + i * 0.16;
@@ -227,11 +244,11 @@ function Answer() {
           visible={false}
         >
           <mesh
-            geometry={block(1.86, 0.69, 0.05, 0.024)}
+            geometry={card(1.84, 0.6624, 0.05, 0.1)}
             material={i === 1 ? paint.blue : i === 3 ? paint.rose : paint.white}
           />
-          <group position={[0, 0, 0.03]}>
-            <Sheet map={m} w={1.84} h={0.6624} radius={0.1} order={6 + i} />
+          <group position={[0, 0, 0.0262]}>
+            <Sheet map={m} w={1.82} h={0.6424} radius={0.09} order={6 + i} />
           </group>
         </group>
       ))}
@@ -255,7 +272,7 @@ const shell = new MeshPhysicalMaterial({
   clearcoatRoughness: 0.03,
   envMapIntensity: 1.9,
 });
-const COATS = ['#1d33e6', '#e9ebff', '#0b0d2b', '#97a3ff'].map(
+const COATS = ['#efeeec', '#c4161c', '#15161a', '#1c4fd6'].map(
   (c) => new Color(c),
 );
 const cone = new ShaderMaterial({
@@ -266,7 +283,7 @@ const cone = new ShaderMaterial({
   vertexShader:
     'varying float vY; void main() { vY = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader:
-    'varying float vY; uniform float uAlpha; void main() { gl_FragColor = vec4(vec3(0.5, 0.6, 1.6), clamp(1.0 - vY, 0.0, 1.0) * clamp(vY * 6.0, 0.0, 1.0) * 0.16 * uAlpha); }',
+    'varying float vY; uniform float uAlpha; void main() { gl_FragColor = vec4(vec3(0.95, 0.97, 1.2), clamp(1.0 - vY, 0.0, 1.0) * clamp(vY * 6.0, 0.0, 1.0) * 0.16 * uAlpha); }',
 });
 
 /** The car rises out of the tablet, turns, and changes its coat. */
@@ -278,14 +295,14 @@ function Showroom() {
   useFrame(({ clock }) => {
     const t = film.time;
     const q = Math.min(1, Math.max(0, (t - from) / (to - from)));
-    const up = during(75.5, 76.8, t) * (1 - during(78.9, 79.7, t));
+    const up = during(76.7, 78, t) * (1 - during(80, 80.8, t));
     if (ref.current) {
       ref.current.position.set(
         mix(7.05, 6.75, up),
         mix(1.0, 2.25, up) + Math.sin(clock.elapsedTime * 0.8) * 0.03,
         mix(0.95, 2.4, up),
       );
-      ref.current.rotation.set(0.1, -0.5 + (t - 75.5) * 0.42, 0);
+      ref.current.rotation.set(0.1, -0.5 + (t - 76.7) * 0.42, 0);
       ref.current.scale.setScalar(Math.max(0.001, 0.7 * up));
     }
     if (plate.current) {
@@ -322,299 +339,195 @@ function Showroom() {
   );
 }
 
-/* --------------------------------------------------------------- world -- */
-
-const R = 2.75;
-const spot = (lat: number, lon: number, r = R) => {
-  const a = (lat * Math.PI) / 180;
-  const o = (lon * Math.PI) / 180;
-  return new Vector3(
-    Math.cos(a) * Math.sin(o),
-    Math.sin(a),
-    Math.cos(a) * Math.cos(o),
-  ).multiplyScalar(r);
-};
-const HOME = spot(31.5, 74.3);
-const PLACES = [
-  { name: 'United States', at: spot(39, -95), lift: 0 },
-  { name: 'United Kingdom', at: spot(53.5, -1.5), lift: 0.34 },
-  { name: 'Europe', at: spot(47, 13), lift: 0 },
-  { name: 'Saudi Arabia', at: spot(24, 44), lift: 0 },
-  { name: 'UAE', at: spot(23.6, 54.5), lift: -0.42 },
-  { name: 'Lahore', at: HOME, lift: 0.2 },
-];
-
-/** Land as points, evenly spread over the sphere. */
-function points() {
-  const bits = Uint8Array.from(atob(land.bits), (c) => c.charCodeAt(0));
-  const at: number[] = [];
-  for (let i = 0; i < land.n; i++) {
-    if (!(bits[i >> 3]! & (1 << (i & 7)))) continue;
-    const y = 1 - (2 * (i + 0.5)) / land.n;
-    const r = Math.sqrt(1 - y * y);
-    const lon = i * Math.PI * (3 - Math.sqrt(5));
-    at.push(Math.sin(lon) * r * R, y * R, Math.cos(lon) * r * R);
-  }
-  const g = new BufferGeometry();
-  g.setAttribute('position', new Float32BufferAttribute(at, 3));
-  return g;
-}
-const ground = new ShaderMaterial({
-  transparent: true,
-  depthWrite: false,
-  uniforms: {
-    uPx: { value: 1 },
-    uTall: { value: 900 },
-    uColor: { value: new Color() },
-    uAlpha: { value: 0 },
-  },
-  vertexShader: /* glsl */ `
-    uniform float uPx, uTall;
-    varying float vFace;
-    void main() {
-      vec4 v = modelViewMatrix * vec4(position, 1.0);
-      vFace = dot(normalize(normalMatrix * position), normalize(-v.xyz));
-      gl_Position = projectionMatrix * v;
-      gl_PointSize = uTall * uPx * 0.036 * projectionMatrix[1][1] * 0.5 / -v.z * (0.5 + 0.5 * abs(vFace));
-    }`,
-  fragmentShader: /* glsl */ `
-    uniform vec3 uColor;
-    uniform float uAlpha;
-    varying float vFace;
-    void main() {
-      float d = length(gl_PointCoord - 0.5);
-      float a = smoothstep(0.5, 0.38, d) * (vFace > 0.0 ? 0.35 + 0.65 * vFace : 0.12);
-      gl_FragColor = vec4(uColor, a * uAlpha);
-    }`,
-});
-const ball = new ShaderMaterial({
-  transparent: true,
-  depthWrite: false,
-  uniforms: {
-    uIn: { value: new Color() },
-    uRim: { value: new Color() },
-    uAlpha: { value: 0 },
-  },
-  vertexShader: /* glsl */ `
-    varying vec3 vN, vV;
-    void main() {
-      vec4 v = modelViewMatrix * vec4(position, 1.0);
-      vN = normalize(normalMatrix * normal);
-      vV = normalize(-v.xyz);
-      gl_Position = projectionMatrix * v;
-    }`,
-  fragmentShader: /* glsl */ `
-    varying vec3 vN, vV;
-    uniform vec3 uIn, uRim;
-    uniform float uAlpha;
-    void main() {
-      vec3 n = normalize(vN);
-      float f = clamp(1.0 - dot(n, normalize(vV)), 0.0, 1.0);
-      float rim = f * f * f;
-      // a soft window reflected on the upper left
-      vec3 r = reflect(-normalize(vV), n);
-      float shine = smoothstep(0.55, 1.0, dot(r, normalize(vec3(-0.55, 0.75, 0.45))));
-      float low = smoothstep(0.8, 1.0, dot(r, normalize(vec3(0.7, -0.55, 0.4)))) * 0.25;
-      vec3 c = mix(uIn, uRim, rim) + shine * 0.14 * uRim + low * uRim;
-      gl_FragColor = vec4(c, (0.72 + 0.28 * rim) * uAlpha);
-    }`,
-});
-const routes = PLACES.slice(0, 5).map(wireMaterial);
-
-/** A globe of dark glass with the countries of past clients on it. */
-function World() {
-  const { from } = after.world;
-  const root = useRef<Group>(null);
-  const turn = useRef<Group>(null);
-  const pins = useRef<(Group | null)[]>([]);
-  const tags = useRef<(Mesh | null)[]>([]);
-  const dots = useMemo(() => points(), []);
-  const lines = useMemo(
-    () =>
-      PLACES.slice(0, 5).map(({ at }) => {
-        const far = at.distanceTo(HOME) / R;
-        const path = Array.from({ length: 15 }, (_, i) => {
-          const k = i / 14;
-          return HOME.clone()
-            .lerp(at, k)
-            .normalize()
-            .multiplyScalar(R * (1.004 + Math.sin(k * Math.PI) * 0.17 * far));
-        });
-        return wire(path, 0.012);
-      }),
-    [],
-  );
-  useEffect(
-    () => () => {
-      dots.dispose();
-      lines.forEach((l) => l.dispose());
-    },
-    [dots, lines],
-  );
-  const tmp = useRef({
-    p: new Vector3(),
-    v: new Vector3(),
-    q: new Quaternion(),
-  });
-
-  useFrame(({ clock, camera, gl, size }) => {
-    const t = film.time;
-    const c = clock.elapsedTime;
-    const come = during(78.7, 80, t) * (1 - during(82.9, 83.8, t));
-    const day = look.day;
-    if (!root.current || !turn.current) return;
-    root.current.position.set(0, mix(11.5, 7.6, come), -3);
-    root.current.scale.setScalar(mix(0.6, 0.9, come));
-    // from the Atlantic to Arabia as you scroll
-    turn.current.rotation.set(
-      0.32,
-      (-mix(-62, 44, smooth((t - 79.4) / 3)) * Math.PI) / 180 +
-        Math.sin(c * 0.2) * 0.02,
-      0,
-    );
-    ground.uniforms.uPx!.value = gl.getPixelRatio();
-    ground.uniforms.uTall!.value = size.height;
-    ground.uniforms.uAlpha!.value = come;
-    ground.uniforms.uColor!.value.setRGB(
-      mix(0.85, 1, day),
-      mix(0.92, 1, day),
-      mix(1.7, 1.25, day),
-    );
-    ball.uniforms.uIn!.value.setRGB(
-      mix(0.008, 0.03, day),
-      mix(0.012, 0.055, day),
-      mix(0.12, 0.55, day),
-    );
-    ball.uniforms.uRim!.value.setRGB(
-      mix(0.4, 0.62, day),
-      mix(0.5, 0.72, day),
-      mix(1.7, 1.3, day),
-    );
-    ball.uniforms.uAlpha!.value = come;
-    routes.forEach((m, i) => {
-      const u = m.uniforms;
-      const start = from + 0.3 + i * 0.34;
-      u.uDraw!.value = during(start, start + 0.8, t);
-      u.uTime!.value = c * 0.6;
-      u.uAlpha!.value = come;
-      u.uColor!.value.setRGB(0.75, 0.82, 1.7);
-      u.uPulse!.value.setRGB(2.2, 0.7, 1.2);
-    });
-    const { p, v, q } = tmp.current;
-    turn.current.updateWorldMatrix(true, false);
-    PLACES.forEach((o, i) => {
-      const g = pins.current[i];
-      if (!g) return;
-      const start = i === 5 ? from - 0.1 : from + 0.7 + i * 0.34;
-      const on = during(start, start + 0.35, t) * come;
-      p.copy(o.at).applyMatrix4(turn.current!.matrixWorld);
-      v.copy(camera.position).sub(p).normalize();
-      const face = p.sub(root.current!.position).normalize().dot(v);
-      // labels always face the reader, and hide behind the globe
-      g.quaternion
-        .copy(turn.current!.getWorldQuaternion(q).invert())
-        .multiply(camera.quaternion);
-      g.scale.setScalar(Math.max(0.001, on));
-      const tag = tags.current[i];
-      if (tag) sheetOf(tag).uAlpha!.value = smooth((face - 0.12) / 0.2) * on;
-      g.visible = face > 0;
-    });
-  });
-  return (
-    <group ref={root}>
-      <mesh material={ball} renderOrder={2}>
-        <sphereGeometry args={[R * 0.992, 96, 64]} />
-      </mesh>
-      <group ref={turn}>
-        <points geometry={dots} material={ground} renderOrder={3} />
-        {lines.map((g, i) => (
-          <mesh key={i} geometry={g} material={routes[i]} renderOrder={4} />
-        ))}
-        {PLACES.map((o, i) => (
-          <group
-            key={o.name}
-            position={o.at}
-            ref={(g) => {
-              pins.current[i] = g;
-            }}
-          >
-            <mesh material={i === 5 ? paint.glow : paint.ice} renderOrder={5}>
-              <circleGeometry args={[i === 5 ? 0.085 : 0.06, 28]} />
-            </mesh>
-            <group position={[0, 0.3 + o.lift, 0.12]}>
-              <Tag
-                ref={(m) => {
-                  tags.current[i] = m;
-                }}
-                text={o.name}
-                h={0.3}
-                color={i === 5 ? '#ff6f9c' : '#ffffff'}
-              />
-            </group>
-          </group>
-        ))}
-      </group>
-    </group>
-  );
-}
-
 /* --------------------------------------------------------- tools drawer -- */
 
-const lining = new MeshPhysicalMaterial({
-  color: '#10186e',
-  roughness: 0.9,
+const felt = new MeshPhysicalMaterial({
+  color: '#34353b',
+  roughness: 0.95,
   sheen: 1,
   side: 2,
 });
+const COLS = 10;
+const ROWS = 6;
+const TOOLS = 60;
+const CELL = 0.44;
 
-/** A drawer under the desk top. Empty until the first tool is ready. */
+/** Gives each copy of a plane its own square of the logo sheet. */
+const logoMaterial = new MeshPhysicalMaterial({
+  roughness: 0.32,
+  clearcoat: 0.6,
+  envMapIntensity: 0.7,
+  transparent: true,
+  depthWrite: false,
+  polygonOffset: true,
+  polygonOffsetFactor: -2,
+});
+logoMaterial.onBeforeCompile = (s) => {
+  s.vertexShader = s.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float aCell;')
+    .replace(
+      '#include <uv_vertex>',
+      `#include <uv_vertex>
+      vMapUv = (vec2(mod(aCell, 8.0), 7.0 - floor(aCell / 8.0)) + 0.06 + vMapUv * 0.88) / 8.0;`,
+    );
+};
+const softShade = new ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  vertexShader:
+    'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }',
+  fragmentShader: `varying vec2 vUv;
+    void main() {
+      vec2 p = max(abs(vUv - 0.5) - 0.26, 0.0);
+      gl_FragColor = vec4(0.0, 0.0, 0.0, 0.5 * smoothstep(0.24, 0.0, length(p)));
+    }`,
+});
+
+/** The drawer under the desk top, with every tool he works with inside. */
 function Drawer() {
   const ref = useRef<Group>(null);
+  const tiles = useRef<InstancedMesh>(null);
+  const logos = useRef<InstancedMesh>(null);
+  const shades = useRef<InstancedMesh>(null);
+  const map = useTexture('/film/logos.webp', (t) => {
+    t.colorSpace = SRGBColorSpace;
+    t.anisotropy = 8;
+  });
+  const front = useMemo(() => {
+    const t = wood();
+    t.repeat.set(0.34, 0.12);
+    t.offset.set(0.2, 0.3);
+    return new MeshPhysicalMaterial({
+      map: t,
+      color: '#c9a184',
+      roughness: 0.38,
+      clearcoat: 0.4,
+      clearcoatRoughness: 0.25,
+      envMapIntensity: 0.7,
+    });
+  }, []);
+  const face = useMemo(() => {
+    const g = new PlaneGeometry(CELL * 0.9, CELL * 0.9);
+    g.setAttribute(
+      'aCell',
+      new InstancedBufferAttribute(
+        Float32Array.from({ length: TOOLS }, (_, i) => i),
+        1,
+      ),
+    );
+    return g;
+  }, []);
+  const spots = useMemo(() => {
+    const next = rand(60);
+    return Array.from({ length: TOOLS }, (_, i) => ({
+      x: ((i % COLS) - (COLS - 1) / 2) * 0.462 + (next() - 0.5) * 0.02,
+      z:
+        (Math.floor(i / COLS) - (ROWS - 1) / 2) * 0.5 +
+        -0.1 +
+        (next() - 0.5) * 0.03,
+      turn: (next() - 0.5) * 0.24,
+      late: next() * 0.35,
+    }));
+  }, []);
+  const tmp = useRef({
+    m: new Matrix4(),
+    e: new Euler(),
+    q: new Quaternion(),
+    p: new Vector3(),
+    s: new Vector3(),
+  });
+  useEffect(
+    () => () => {
+      front.map?.dispose();
+      front.dispose();
+      face.dispose();
+    },
+    [front, face],
+  );
+  const [w, h, d] = [4.9, 1.1, 3.6];
   useFrame(() => {
     const t = film.time;
-    const open = during(83.1, 84.1, t) * (1 - during(85.7, 86.6, t));
+    const open = during(91.2, 92.2, t) * (1 - during(94.1, 95, t));
     // closed again, it goes back up behind the desk top
-    const up = during(86.5, 87.2, t) * 1.2;
-    if (ref.current)
-      ref.current.position.set(0, -0.97 + up, 2.45 + open * 3.05);
+    const up = during(94.9, 95.6, t) * 1.2;
+    ref.current?.position.set(0, -0.97 + up, 2.45 + open * 3.15);
+    const { m, e, q, p, s } = tmp.current;
+    spots.forEach((o, i) => {
+      // the tiles hop once as the drawer comes to a stop
+      const k = Math.min(1, Math.max(0, (t - 91.75 - o.late * 0.8) / 0.55));
+      const hop = Math.sin(k * Math.PI) * 0.34;
+      p.set(o.x, -h / 2 + 0.16 + hop, o.z);
+      e.set(
+        -Math.PI / 2 + Math.sin(k * 6.283) * 0.2,
+        0,
+        o.turn * (0.5 + 0.5 * k),
+        'XYZ',
+      );
+      q.setFromEuler(e);
+      tiles.current?.setMatrixAt(i, m.compose(p, q, s.setScalar(1)));
+      p.y += 0.047;
+      logos.current?.setMatrixAt(i, m.compose(p, q, s));
+      e.set(-Math.PI / 2, 0, o.turn);
+      p.set(o.x + 0.02, -h / 2 + 0.118, o.z + 0.03);
+      shades.current?.setMatrixAt(
+        i,
+        m.compose(p, q.setFromEuler(e), s.setScalar(1 + hop)),
+      );
+    });
+    for (const r of [tiles, logos, shades])
+      if (r.current) r.current.instanceMatrix.needsUpdate = true;
   });
-  const [w, h, d] = [4.8, 1.1, 3.6];
   return (
     <group ref={ref} position={[0, -0.97, 2.45]}>
-      {/* sides, back, floor and front of an open box */}
-      {[-1, 1].map((s) => (
+      {[-1, 1].map((k) => (
         <mesh
-          key={s}
+          key={k}
           geometry={block(0.12, h, d, 0.04)}
-          material={paint.navy}
-          position={[(s * w) / 2, 0, 0]}
+          material={front}
+          position={[(k * w) / 2, 0, 0]}
         />
       ))}
       <mesh
         geometry={block(w, h, 0.12, 0.04)}
-        material={paint.navy}
+        material={front}
         position={[0, 0, -d / 2]}
       />
       <mesh
         geometry={block(w - 0.1, 0.1, d, 0.03)}
-        material={lining}
+        material={felt}
         position={[0, -h / 2 + 0.06, 0]}
       />
       <mesh
         geometry={block(w + 0.3, h + 0.2, 0.2, 0.06)}
-        material={paint.blue}
+        material={front}
         position={[0, 0, d / 2 + 0.02]}
       />
       <mesh
         geometry={block(1.5, 0.1, 0.18, 0.05)}
-        material={paint.metal}
+        material={paint.brass}
         position={[0, 0.16, d / 2 + 0.22]}
       />
-      <mesh
-        geometry={block(w - 0.6, 0.04, 0.05, 0.015)}
-        material={paint.ice}
-        position={[0, h / 2 - 0.12, -d / 2 + 0.09]}
+      <instancedMesh
+        ref={shades}
+        args={[undefined, softShade, TOOLS]}
+        frustumCulled={false}
+        renderOrder={2}
+      >
+        <planeGeometry args={[CELL * 1.7, CELL * 1.7]} />
+      </instancedMesh>
+      <instancedMesh
+        ref={tiles}
+        args={[card(CELL, CELL, 0.09, 0.09), paint.white, TOOLS]}
+        frustumCulled={false}
       />
+      <instancedMesh
+        ref={logos}
+        args={[face, logoMaterial, TOOLS]}
+        frustumCulled={false}
+        renderOrder={3}
+      >
+        <primitive object={logoMaterial} attach="material" map={map} />
+      </instancedMesh>
     </group>
   );
 }
@@ -623,19 +536,16 @@ function Drawer() {
 export function After() {
   return (
     <>
-      <Near from={67} to={72.1}>
+      <Near from={67} to={73.2}>
         <Night />
       </Near>
-      <Near from={71.2} to={76.1}>
+      <Near from={72.3} to={77.3}>
         <Answer />
       </Near>
-      <Near from={75.4} to={79.8}>
+      <Near from={76.6} to={80.9}>
         <Showroom />
       </Near>
-      <Near from={78.6} to={84}>
-        <World />
-      </Near>
-      <Near from={81} to={87.15}>
+      <Near from={89.8} to={95.55}>
         <Drawer />
       </Near>
     </>

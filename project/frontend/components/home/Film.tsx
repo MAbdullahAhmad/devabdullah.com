@@ -23,6 +23,7 @@ import { film, REST, useLoading } from '@/film/store';
 import { cn } from '@/lib/cn';
 import { useMedia, useMounted } from '@/lib/media';
 import { Chapters } from './Chapters';
+import { Looks } from './Looks';
 
 const Stage = dynamic(() => import('@/film/Stage'), { ssr: false });
 
@@ -44,15 +45,38 @@ function canDraw() {
   }
 }
 
+const BY_SUN = new Set([
+  'Mercury',
+  'Venus',
+  'Earth',
+  'Mars',
+  'Jupiter',
+  'Saturn',
+  'Uranus',
+  'Neptune',
+]);
+/** On which side of its pin each country's name stands. */
+const PIN: Record<string, string> = {
+  'United States': '-translate-x-1/2 -translate-y-[150%]',
+  'United Kingdom': '-translate-x-[104%] -translate-y-[120%]',
+  Europe: '-translate-x-1/2 -translate-y-[170%]',
+  'Saudi Arabia': '-translate-x-[108%] translate-y-[10%]',
+  UAE: '-translate-x-[10%] translate-y-[45%]',
+  Lahore: 'translate-x-[8%] -translate-y-[130%] bg-rose!',
+};
+const PLACES = [...BY_SUN, ...Object.keys(PIN)];
+
 /** Text that appears for a while. `film/Rig.tsx` fades it with the scroll. */
 function During({
   from,
   to,
+  fade,
   className,
   children,
 }: {
   from: number;
   to: number;
+  fade?: number;
   className?: string;
   children: ReactNode;
 }) {
@@ -60,6 +84,7 @@ function During({
     <div
       data-from={from}
       data-to={to}
+      data-fade={fade}
       className={cn('absolute', className)}
       style={{ opacity: 0, visibility: 'hidden' }}
     >
@@ -331,8 +356,12 @@ export function Film({ children }: { children: ReactNode }) {
               </div>
             </During>
 
-            <Alone from={12.9} to={15.2} className="top-[13svh] md:top-[15svh]">
-              The whole route, from above.
+            <Alone
+              from={10}
+              to={15.2}
+              className="top-[13svh] transition-colors duration-200 in-data-night:text-[#f4f4f7] md:top-[15svh]"
+            >
+              This is how I build.
             </Alone>
 
             {stops.map((s) => (
@@ -348,27 +377,13 @@ export function Film({ children }: { children: ReactNode }) {
               </Note>
             ))}
 
-            <Note
-              from={looks[0].at - 0.2}
+            <During
+              from={looks[0].at - 0.3}
               to={LOOKS_END}
-              title="Every product gets its own look."
+              className="inset-x-[var(--pad)] top-[92px] md:top-1/2 md:right-auto md:w-[min(43vw,76svh)] md:[transform:translateY(-50%)]"
             >
-              <div className="grid">
-                {looks.map((l, i) => (
-                  <div
-                    key={l.name}
-                    data-from={l.at}
-                    data-to={looks[i + 1]?.at ?? LOOKS_END}
-                    data-fade={0.16}
-                    className="[grid-area:1/1]"
-                    style={{ opacity: 0, visibility: 'hidden' }}
-                  >
-                    <p className="text-ink font-[620]">{l.name}</p>
-                    <p>{l.text}</p>
-                  </div>
-                ))}
-              </div>
-            </Note>
+              <Looks />
+            </During>
 
             {crowd.map((c) => (
               <Alone
@@ -435,6 +450,32 @@ export function Film({ children }: { children: ReactNode }) {
                 <p>{night.text}</p>
                 <p className="small mt-3 opacity-75">A simulation.</p>
               </Note>
+              <div
+                data-spot="status"
+                className="absolute top-0 left-0 max-md:top-[36svh] max-md:left-1/2 max-md:transform-none!"
+              >
+                {night.steps.map((x) => (
+                  <During
+                    key={x.text}
+                    from={x.from}
+                    to={x.to}
+                    fade={0.14}
+                    className="w-max max-w-[78vw]"
+                  >
+                    <p className="flex -translate-x-1/2 items-center gap-3 font-display text-[clamp(1.35rem,2.1vw,2.1rem)] leading-tight [text-shadow:0_2px_18px_rgb(0_0_0/.8)]">
+                      <i
+                        className={cn(
+                          'size-3 shrink-0 rounded-full',
+                          x.tone === 'ok' && 'bg-[#46d08a]',
+                          x.tone === 'bad' && 'bg-[#ff4d57]',
+                          x.tone === 'busy' && 'bg-[#ffb454]',
+                        )}
+                      />
+                      {x.text}
+                    </p>
+                  </During>
+                ))}
+              </div>
             </div>
             <Note from={answer.from} to={answer.to} title={answer.title}>
               <p>{answer.text}</p>
@@ -451,9 +492,33 @@ export function Film({ children }: { children: ReactNode }) {
               <p>{showroom.text}</p>
               <More href={showroom.link[1]}>See {showroom.link[0]}</More>
             </Note>
-            <Note from={world.from} to={world.to} title={world.title}>
-              <p>{world.text}</p>
-            </Note>
+            <div className="night">
+              <Note from={world.from} to={world.to} title={world.title}>
+                <p>{world.text}</p>
+              </Note>
+              {/* Names of planets and countries. `film/Space.tsx` moves them. */}
+              {PLACES.map((name) => (
+                <span
+                  key={name}
+                  data-place={name}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 left-0"
+                  style={{ opacity: 0 }}
+                >
+                  <span
+                    className={cn(
+                      'absolute left-0 whitespace-nowrap',
+                      BY_SUN.has(name)
+                        ? '-translate-x-1/2 -translate-y-full text-[.78rem] text-white/75'
+                        : 'rounded-full bg-white px-3 py-1 text-[.82rem] font-[600] text-[#15151b]',
+                      PIN[name],
+                    )}
+                  >
+                    {name}
+                  </span>
+                </span>
+              ))}
+            </div>
             <Note from={tools.from} to={tools.to} title={tools.title}>
               <p>{tools.text}</p>
               <More href={tools.link[1]}>Open {tools.link[0]}</More>

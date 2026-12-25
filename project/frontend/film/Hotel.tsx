@@ -14,7 +14,7 @@ import {
   type Mesh,
   type Texture,
 } from 'three';
-import { block, paint } from './materials';
+import { block, card, paint } from './materials';
 import { during, rand } from './motion';
 import { mix } from './palette';
 import { stops } from './scenes';
@@ -45,7 +45,7 @@ export function Hotel({ screen }: { screen: Texture }) {
   const board = useRef<Group>(null);
   const bell = useRef<Group>(null);
   const waves = useRef<(Mesh | null)[]>([]);
-  const card = useRef<Group>(null);
+  const pass = useRef<Group>(null);
   const tag = useRef<Group>(null);
   const cells = useMemo(() => {
     const next = rand(77);
@@ -72,8 +72,8 @@ export function Hotel({ screen }: { screen: Texture }) {
     p: new Vector3(),
     s: new Vector3(),
     c: new Color(),
-    off: new Color('#1a2270'),
-    on: new Color(0.95, 1.0, 1.7),
+    off: new Color('#23242c'),
+    on: new Color(1.7, 1.22, 0.66),
     rose: new Color(2.4, 0.75, 1.2),
   });
   useLayoutEffect(() => {
@@ -131,20 +131,20 @@ export function Hotel({ screen }: { screen: Texture }) {
       (o.material as MeshBasicMaterial).opacity = (1 - k) * 0.9;
     });
     // the key leaves the kiosk and goes up to the room
-    if (card.current) {
-      card.current.visible = ring > 0 && key < 0.995;
+    if (pass.current) {
+      pass.current.visible = ring > 0 && key < 0.995;
       const at = cells[ROOM]!;
-      card.current.position.set(
+      pass.current.position.set(
         mix(3.4, at.x - 2.6, key),
         mix(5.6, TOP + floor(at.f), key) + Math.sin(key * Math.PI) * 1.3,
         mix(3.2, -2.2 + at.z + 0.3, key),
       );
-      card.current.rotation.set(
+      pass.current.rotation.set(
         0.15,
         Math.sin(c * 1.2) * 0.25 + key * 6.283,
         0.1,
       );
-      card.current.scale.setScalar(ring * mix(1, 0.4, key));
+      pass.current.scale.setScalar(ring * mix(1, 0.4, key));
     }
     if (tag.current) {
       const k = during(0.86, 0.94, q);
@@ -161,7 +161,7 @@ export function Hotel({ screen }: { screen: Texture }) {
 
   return (
     <Stop {...me}>
-      <Step w={15} d={11} />
+      <Step w={15} d={11} tone={paint.sand} />
       <group position={[-2.6, 0, -2.2]}>
         {Array.from({ length: FLOORS }, (_, f) => (
           <mesh
@@ -170,7 +170,7 @@ export function Hotel({ screen }: { screen: Texture }) {
               floors.current[f] = m;
             }}
             geometry={block(W, TALL - 0.09, D, 0.1)}
-            material={f % 3 === 2 ? paint.blue : paint.navy}
+            material={f % 3 === 2 ? paint.sand : paint.white}
             castShadow
             receiveShadow
           />
@@ -185,7 +185,7 @@ export function Hotel({ screen }: { screen: Texture }) {
         <group ref={roof}>
           <mesh
             geometry={block(4.4, 0.16, 0.5, 0.06)}
-            material={paint.navy}
+            material={paint.graphite}
             position={[0, 0.02, 1]}
             castShadow
           />
@@ -195,7 +195,7 @@ export function Hotel({ screen }: { screen: Texture }) {
               map={sign}
               transparent
               alphaTest={0.1}
-              color={[1.25, 1.3, 1.7]}
+              color={[1.5, 1.4, 1.2]}
             />
           </mesh>
         </group>
@@ -217,16 +217,16 @@ export function Hotel({ screen }: { screen: Texture }) {
           >
             <ringGeometry args={[0.94, 1, 64]} />
             <meshBasicMaterial
-              color={[1.6, 1.7, 2.6]}
+              color={[2, 1.7, 1.1]}
               transparent
               depthWrite={false}
             />
           </mesh>
         ))}
       </group>
-      <group ref={card} visible={false}>
+      <group ref={pass} visible={false}>
         <mesh
-          geometry={block(1.5, 0.95, 0.06, 0.03)}
+          geometry={card(1.5, 0.95, 0.05, 0.12)}
           material={paint.white}
           castShadow
         />
@@ -257,7 +257,7 @@ function BellParts({ mesh }: { mesh: { traverse: Mesh['traverse'] } }) {
       geometry={m.geometry}
       material={
         (m.material as { name: string }).name === 'metal'
-          ? paint.metal
+          ? paint.brass
           : paint.black
       }
       castShadow

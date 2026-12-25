@@ -183,7 +183,7 @@ export function Lens({
       const tan = Math.tan(MathUtils.degToRad(cam.fov / 2));
       cam.getWorldDirection(ahead);
       const line = 0.5 + (gap - ahead.y) / tan / 2;
-      const inside = insideTrack.value.cover > 0.999;
+      const inside = insideTrack.value.cover > 0.999 || film.space;
       u.get('uFlooded')!.value = !inside && line > -0.1 ? 1 : 0;
       u.get('uLine')!.value = line;
       u.get('uLevel')!.value = film.level;
@@ -200,12 +200,14 @@ export function Lens({
     // the hall's window is not part of the world inside the display
     if (rays.current)
       rays.current.blendMode.opacity.value =
-        insideTrack.value.cover > 0.999 ? 0 : 1;
+        insideTrack.value.cover > 0.999 || (film.time > 80 && film.time < 90.5)
+          ? 0
+          : 1;
     if (focus.current && film.focus) {
       const m = focus.current.cocMaterial;
       m.focusDistance = film.focus;
       m.focusRange = film.range;
-      focus.current.bokehScale = 2.2;
+      focus.current.bokehScale = film.space ? 0.01 : 2.2;
     } else if (focus.current) {
       // Keep him sharp in the hero, then the whole desk.
       const f = heroTrack.value.framing;

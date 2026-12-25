@@ -27,7 +27,8 @@ import { Hero } from './Hero';
 import { Lens } from './Lens';
 import { look, mix, type ThemeName } from './palette';
 import { Rig } from './Rig';
-import { placeOf, useLoading } from './store';
+import { Space } from './Space';
+import { film, placeOf, useLoading } from './store';
 import { Air, World } from './World';
 import { Inside, outside } from './Inside';
 import { flying } from './Land';
@@ -135,9 +136,9 @@ function Light({ theme }: { theme: ThemeName }) {
   });
   return (
     <>
-      <directionalLight ref={key} position={[-9, 17, 10]} color="#eef0ff" />
-      <directionalLight ref={cool} position={[12, 7, -16]} color="#aab8ff" />
-      <directionalLight ref={rim} position={[-16, 5, -8]} color="#7d8cff" />
+      <directionalLight ref={key} position={[-9, 17, 10]} color="#fff5ea" />
+      <directionalLight ref={cool} position={[12, 7, -16]} color="#e0e6ff" />
+      <directionalLight ref={rim} position={[-16, 5, -8]} color="#b9bdf0" />
     </>
   );
 }
@@ -147,6 +148,15 @@ function Outside({ children }: { children: ReactNode }) {
   const ref = useRef<Group>(null);
   useFrame(() => {
     if (ref.current) ref.current.visible = outside();
+  });
+  return <group ref={ref}>{children}</group>;
+}
+
+/** Dust and drifting glass: everywhere except in space. */
+function Far({ children }: { children: ReactNode }) {
+  const ref = useRef<Group>(null);
+  useFrame(() => {
+    if (ref.current) ref.current.visible = !film.space;
   });
   return <group ref={ref}>{children}</group>;
 }
@@ -215,7 +225,10 @@ export default function Stage({
               {!still && <After />}
               <Hero still={still} rich={rich} />
             </Outside>
-            <Air still={still} phone={phone} />
+            <Far>
+              <Air still={still} phone={phone} />
+            </Far>
+            {!still && <Space phone={phone} />}
             {!still && <Inside theme={theme} phone={phone} />}
             {!still && <Projects phone={phone} />}
             <Lens theme={theme} rich={rich} still={still} sky={sky} />

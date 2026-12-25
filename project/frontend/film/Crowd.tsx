@@ -62,7 +62,15 @@ export function Crowd({ people }: { people: number }) {
     const who = new Float32Array(people * 3);
     const list: Matrix4[] = [];
     const tints: Color[] = [];
-    const blues = ['#2437dc', '#5a6cff', '#aab4ff', '#eceeff', '#131a86'];
+    const tones = [
+      '#f1f0ed',
+      '#b9bcc9',
+      '#2b2d36',
+      '#ff8a65',
+      '#2fb3a4',
+      '#8169ff',
+      '#f0cfa0',
+    ];
     for (let i = 0; i < people; i++) {
       const few = i < 10;
       const u = few ? 0 : i / people;
@@ -82,7 +90,7 @@ export function Crowd({ people }: { people: number }) {
             Math.sin(a) * r + (next() - 0.5) * j,
           ),
       );
-      tints.push(new Color(few ? '#ff5f92' : blues[Math.floor(next() * 5)]));
+      tints.push(new Color(few ? '#ff5f92' : tones[Math.floor(next() * 7)]));
       who[i * 3] = few ? -1 : 0.9 * (0.75 * Math.sqrt(u) + 0.25 * next());
       who[i * 3 + 1] = next() * 6.283;
       who[i * 3 + 2] = few ? 0.02 : Math.sqrt(u);

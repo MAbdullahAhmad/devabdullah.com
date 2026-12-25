@@ -11,7 +11,7 @@ import {
   type Mesh,
   type Texture,
 } from 'three';
-import { block, paint } from './materials';
+import { card, paint } from './materials';
 import { during } from './motion';
 import { mix } from './palette';
 import { stops } from './scenes';
@@ -137,7 +137,7 @@ export function Dots({ screen }: { screen: Texture }) {
 
   return (
     <Stop {...me}>
-      <Step w={14} d={9.6} />
+      <Step w={14} d={9.6} tone={paint.teal} />
       <group position={[0.7, 0, -1.9]}>
         <Board ref={board} sheet={face} map={screen} w={9.4} h={6.5} />
       </group>
@@ -159,24 +159,30 @@ export function Dots({ screen }: { screen: Texture }) {
           ref={(m) => {
             cards.current[i] = m;
           }}
-          geometry={block(1.3, 0.65, 0.1, 0.05)}
+          geometry={card(1.3, 0.65, 0.08, 0.14)}
           material={paint.white}
           visible={false}
           castShadow
         >
-          <group position={[0, 0, 0.06]}>
-            <Sheet map={maps[i % 3]!} w={1.24} h={0.6} radius={0.1} order={4} />
+          <group position={[0, 0, 0.042]}>
+            <Sheet
+              map={maps[i % 3]!}
+              w={1.27}
+              h={0.62}
+              radius={0.125}
+              order={4}
+            />
           </group>
         </mesh>
       ))}
       <group ref={last} visible={false}>
         <mesh
-          geometry={block(1.8, 0.9, 0.12, 0.06)}
+          geometry={card(1.8, 0.9, 0.1, 0.18)}
           material={paint.rose}
           castShadow
         />
-        <group position={[0, 0, 0.07]}>
-          <Sheet map={maps[3]!} w={1.72} h={0.84} radius={0.12} order={5} />
+        <group position={[0, 0, 0.052]}>
+          <Sheet map={maps[3]!} w={1.77} h={0.87} radius={0.165} order={5} />
         </group>
       </group>
       <group ref={person} position={[4.3, 0, 3]} scale={1.75}>

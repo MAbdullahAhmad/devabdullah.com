@@ -11,7 +11,7 @@ export function Tag({
   ref,
   text,
   color = '#ffffff',
-  ink = '#0a0c38',
+  ink = '#15151b',
   h = 0.8,
 }: {
   ref?: Ref<Mesh>;

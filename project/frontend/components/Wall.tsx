@@ -47,38 +47,38 @@ function Tile({ p, big }: { p: Project; big: boolean }) {
   );
 }
 
-/** Project wall. On /work it can be filtered; on the home page it is a pick. */
-export function Wall({ only }: { only?: string[] }) {
+/** The ones with a case study have their own panels above. */
+const others = projects.filter((p) => !p.slug);
+const fields = FIELDS.filter((f) => others.some((p) => p.fields.includes(f)));
+
+/** The other projects, with a filter. */
+export function Wall() {
   const [field, setField] = useState<Field | null>(null);
-  const list = only
-    ? only.map((n) => projects.find((p) => p.name === n)!)
-    : projects.filter((p) => !field || p.fields.includes(field));
+  const list = others.filter((p) => !field || p.fields.includes(field));
   // Rows alternate: wide + narrow, narrow + wide, then three equal.
   const isBig = (i: number) =>
     list.length > 3 && [0, 3].includes(i % 7) && !!list[i]?.img;
   return (
     <>
-      {!only && (
-        <div className="filters" role="group" aria-label="Filter by field">
+      <div className="filters" role="group" aria-label="Filter by field">
+        <button
+          className="btn"
+          aria-pressed={!field}
+          onClick={() => setField(null)}
+        >
+          Everything
+        </button>
+        {fields.map((f) => (
           <button
+            key={f}
             className="btn"
-            aria-pressed={!field}
-            onClick={() => setField(null)}
+            aria-pressed={field === f}
+            onClick={() => setField(f)}
           >
-            Everything
+            {f}
           </button>
-          {FIELDS.map((f) => (
-            <button
-              key={f}
-              className="btn"
-              aria-pressed={field === f}
-              onClick={() => setField(f)}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
-      )}
+        ))}
+      </div>
       <ul className="wall">
         {list.map((p, i) => (
           <Tile key={p.name} p={p} big={isBig(i)} />

@@ -6,6 +6,7 @@ import { MathUtils, Vector3, type PerspectiveCamera } from 'three';
 import { heroPose, HERO_Z, SCREEN, screenDistance } from './framing';
 import { mix, smooth, updateLook, type ThemeName } from './palette';
 import { during } from './motion';
+import { looks, LOOKS_END } from './scenes';
 import { film } from './store';
 import {
   beats,
@@ -15,6 +16,7 @@ import {
   insideTrack,
   LENGTH,
   sheet,
+  spaceTrack,
   waterTrack,
 } from './timeline';
 
@@ -25,6 +27,7 @@ export const SPOTS: Record<string, [number, number, number]> = {
   frame: [4.75, 3.85, -0.6],
   tablet: [7.35, 2.35, 0.3],
   phone: [3.05, -0.28, 3.1],
+  status: [-0.35, 1.0, 2.8],
 };
 
 /** Moves the subject off centre without turning the camera: to one side on
@@ -56,10 +59,35 @@ function direct(t: number, root: HTMLElement) {
     el.style.visibility = live ? 'visible' : 'hidden';
     el.inert = o < 0.5;
   });
-  // The hero is always night, so the menu over it uses the night colors.
+  // The four screens beside the piece that changes its shape: which one is in
+  // front (--k), and how far each has scrolled (--s).
+  const reel = root.querySelector<HTMLElement>('[data-looks]');
+  if (reel && t > looks[0].at - 0.6 && t < LOOKS_END + 0.3) {
+    let k = 0;
+    looks.forEach((l, i) => {
+      if (i) k += during(l.at - 0.22, l.at + 0.16, t);
+    });
+    reel.querySelectorAll<HTMLElement>('[data-look]').forEach((el, i) => {
+      const end = looks[i + 1]?.at ?? LOOKS_END;
+      const from = looks[i]!.at + 0.12;
+      el.style.setProperty('--s', during(from, end - 0.05, t).toFixed(3));
+      el.style.setProperty('--d', (i - k).toFixed(3));
+      el.style.zIndex = String(10 - Math.round(Math.abs(i - k) * 4));
+      el.style.visibility = Math.abs(i - k) < 1.6 ? 'inherit' : 'hidden';
+    });
+    reel.querySelectorAll<HTMLElement>('[data-name]').forEach((el, i) => {
+      el.style.opacity = Math.max(0, 1 - Math.abs(i - k) * 2.4).toFixed(2);
+    });
+  }
+  // The hero, the tunnel and space are always dark, so the menu over them
+  // uses the night colors.
   document.documentElement.toggleAttribute(
     'data-night',
-    t < 2.7 || (t > 67.4 && t < 71.4) || film.ended,
+    t < 2.7 ||
+      (t > 9.1 && t < 11.8) ||
+      (t > 67.4 && t < 72.6) ||
+      film.space ||
+      film.ended,
   );
 }
 
@@ -131,8 +159,28 @@ export function Rig({ still, theme }: { still: boolean; theme: ThemeName }) {
       y: mix(c.target.y + (c.position.y - c.target.y) * back, pose.y, f),
       z: mix(c.target.z + (c.position.z - c.target.z) * back, pose.z, f),
     };
+    film.space = !still && at > beats.space && at < beats.back;
     const flying = !still && insideTrack.value.cover > 0.999;
-    if (flying) {
+    if (film.space) {
+      const w = spaceTrack.value;
+      const n = Math.abs(w.shift);
+      const away = Math.max(
+        1,
+        Math.min(mix(1.9, 1.75, n), mix(1.35, 1.2, n) / aspect),
+      );
+      v.set(w.target.x, w.target.y, w.target.z);
+      camera.position.set(
+        mix(v.x, w.position.x, away) + look.current.x * 0.12,
+        mix(v.y, w.position.y, away) + look.current.y * 0.08,
+        mix(v.z, w.position.z, away),
+      );
+      camera.fov = w.fov;
+      camera.lookAt(v);
+      camera.updateProjectionMatrix();
+      slide(camera, w.shift, aspect);
+      film.focus = camera.position.distanceTo(v);
+      film.range = 1000;
+    } else if (flying) {
       // inside the display the camera flies its own route
       const w = flightTrack.value;
       const n = Math.abs(w.shift);
@@ -171,7 +219,7 @@ export function Rig({ still, theme }: { still: boolean; theme: ThemeName }) {
       // the scenes after the water each have one thing to look at
       const near = at > beats.dry + 1.4 && at < beats.rest + 1;
       // the messages float in front of the desk
-      const front = 4.2 * during(71, 72, at) * (1 - during(75, 76, at));
+      const front = 4.2 * during(72.2, 73.2, at) * (1 - during(76.2, 77.2, at));
       film.focus = near ? camera.position.distanceTo(v) - front : 0;
       film.range = 5.5;
       // under the plain sections the desk goes soft

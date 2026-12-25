@@ -1,6 +1,5 @@
 'use client';
 
-import { animate } from 'motion/react';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import car from '@/assets/car-v1-forged.webp';
@@ -21,16 +20,18 @@ export function Car() {
   useEffect(() => {
     const el = out.current;
     if (!el) return;
-    const c = animate(shown.current, total, {
-      duration: matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? 0
-        : 0.5,
-      onUpdate: (v) => {
-        shown.current = v;
-        el.textContent = usd(v);
-      },
+    const from = shown.current;
+    const start = performance.now();
+    const long = matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 1
+      : 500;
+    let raf = requestAnimationFrame(function step(now) {
+      const t = Math.min(1, Math.max(0, now - start) / long);
+      shown.current = from + (total - from) * (1 - (1 - t) ** 3);
+      el.textContent = usd(shown.current);
+      if (t < 1) raf = requestAnimationFrame(step);
     });
-    return () => c.stop();
+    return () => cancelAnimationFrame(raf);
   }, [total]);
 
   const flip = (id: string) =>

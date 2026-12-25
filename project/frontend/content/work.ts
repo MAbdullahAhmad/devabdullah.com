@@ -10,6 +10,7 @@ import dots from '@/assets/p-eigendots.webp';
 import freight from '@/assets/freight-site.webp';
 import gulf from '@/assets/gulf-property.webp';
 import iq from '@/assets/iq.webp';
+import kid from '@/assets/p-kidground.webp';
 import mapGuide from '@/assets/map-guide.webp';
 import pipe from '@/assets/eigenpipe.webp';
 import ranking from '@/assets/ranking.webp';
@@ -193,6 +194,8 @@ export const projects: Project[] = [
     name: 'KidGround',
     line: 'Classroom games for kindergarten to grade 5, with the teacher in control.',
     fields: ['Community and learning'],
+    img: kid,
+    at: '50% 0',
     href: 'https://kidground.eigensol.com',
   },
   {

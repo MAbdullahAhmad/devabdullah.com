@@ -132,7 +132,7 @@ function Windows() {
 export function Inside({ theme, phone }: { theme: ThemeName; phone: boolean }) {
   const root = useRef<Group>(null);
   const land = useRef<Group>(null);
-  const maps = useTexture([dots.src, leads.src, enta.src], (all) => {
+  const maps = useTexture([dots.src, leads.src, enta.src, car.src], (all) => {
     for (const t of all) {
       t.colorSpace = SRGBColorSpace;
       t.anisotropy = 16;
@@ -165,7 +165,7 @@ export function Inside({ theme, phone }: { theme: ThemeName; phone: boolean }) {
           <Land phone={phone} />
           <Dots screen={maps[0]!} />
           <Trucks screen={maps[1]!} />
-          <Car />
+          <Car screen={maps[3]!} />
           <Hotel screen={maps[2]!} />
           <Looks count={phone ? 860 : 980} />
           <Crowd people={phone ? 3500 : 10000} />
@@ -177,6 +177,6 @@ export function Inside({ theme, phone }: { theme: ThemeName; phone: boolean }) {
 }
 
 /** Hides the hall while the camera is inside the display. */
-export const outside = () => insideTrack.value.cover <= 0.999;
+export const outside = () => insideTrack.value.cover <= 0.999 && !film.space;
 
 useGLTF.preload('/film/parts.glb');

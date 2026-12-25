@@ -1,6 +1,7 @@
 # devabdullah.com
 
-Portfolio of Abdullah Ahmad. Next.js, TypeScript, plain CSS, Motion and Lenis.
+Portfolio of Abdullah Ahmad. Next.js, TypeScript, Tailwind, Three.js (React
+Three Fiber), Theatre.js and Lenis.
 
 ```bash
 npm ci --ignore-scripts
@@ -10,20 +11,27 @@ npm run check    # lint, types, formatting and production build
 
 ## Where things are
 
-| Path                     | What it holds                                    |
-| ------------------------ | ------------------------------------------------ |
-| `content/profile.ts`     | Contact details, jobs, education, skills         |
-| `content/cases.ts`       | The seven case studies                           |
-| `content/work.ts`        | Every project on the Work page, with its filters |
-| `content/car.json`       | Part outlines and list prices of the car demo    |
-| `components/Machine.tsx` | The simulation at the top of the home page       |
-| `components/moments/`    | One interactive demo per project                 |
-| `assets/`                | Pictures. `public/` holds the résumé and CV PDFs |
-| `styles/globals.css`     | Colors, type and layout                          |
+| Path                  | What it holds                                               |
+| --------------------- | ----------------------------------------------------------- |
+| `content/profile.ts`  | Contact details, jobs, education, skills                    |
+| `content/cases.ts`    | The seven case studies                                      |
+| `content/work.ts`     | Every project on the Projects page, with its filters        |
+| `content/tools.ts`    | The tools drawer, and small free tools once there are any   |
+| `content/stills.ts`   | Pictures from the film that open the other pages            |
+| `film/scenes.ts`      | Texts of the film and the second each one appears           |
+| `film/timeline.ts`    | Camera and scene movement                                   |
+| `film/`               | The 3D scenes. Models and baked light are in `public/film/` |
+| `components/home/`    | The home page around the film, and its ending               |
+| `components/moments/` | One interactive demo per project                            |
+| `assets/`             | Pictures. `public/` holds the résumé and CV PDFs            |
+| `styles/globals.css`  | Colors, type, glass and page covers                         |
 
 `public/` also takes three files that appear on the site once they exist:
 `abdullah.webp` (About photo), `Abdullah-Ahmad-Resume.pdf` and
 `Abdullah-Ahmad-CV.pdf`. Rebuild after adding or replacing them.
+
+Visitors who ask for reduced motion, or whose browser has no 3D, get a plain
+version of the home page with the same content.
 
 The contact form needs SMTP or Resend settings, see `.env.example`. Without
 them it offers the visitor a filled-in email instead.
