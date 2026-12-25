@@ -8,11 +8,14 @@ import booking from '@/assets/enta-booking.webp';
 import eigendots from '@/assets/p-eigendots.webp';
 import enta from '@/assets/p-enta.webp';
 import carrierscout from '@/assets/p-leadshub.webp';
+import talosian from '@/assets/p-talosian.webp';
 import log from '@/assets/pipe-log.webp';
 import road from '@/assets/road-photo.webp';
 import room from '@/assets/s-room.webp';
 import scout from '@/assets/scout-home.webp';
 import tool from '@/assets/scout-tool.webp';
+import chart from '@/assets/talosian-chart.webp';
+import kinds from '@/assets/talosian-kinds.webp';
 
 export interface Shot {
   src: StaticImageData;
@@ -309,7 +312,24 @@ export const cases: CaseStudy[] = [
       href: 'https://talosian.saitarewardscorporation.com',
       label: 'Visit Talosian',
     },
-    shots: [],
+    shots: [
+      {
+        src: talosian,
+        alt: 'Talosian website: Turn your strategy into controlled, transparent execution',
+        caption: 'The website. The owner sets the rules before anything runs.',
+      },
+      {
+        src: chart,
+        alt: 'Talosian dashboard: price, average cost and buys on one chart, with an estimated range ahead',
+        caption:
+          'Nine one-dollar buys, what they cost on average, and an estimate that is drawn as one.',
+      },
+      {
+        src: kinds,
+        alt: 'Four Talosian strategies, each with a small picture of when it buys and sells',
+        caption: 'Every strategy shows what it does before you start it.',
+      },
+    ],
   },
   {
     slug: 'eigenpipe',

@@ -1,6 +1,5 @@
 import type { StaticImageData } from 'next/image';
 import advisory from '@/assets/advisory.webp';
-import brand from '@/assets/s-brand.webp';
 import carrierscout from '@/assets/p-leadshub.webp';
 import central from '@/assets/eigencentral.webp';
 import campaigns from '@/assets/eigencampaigns.webp';
@@ -17,6 +16,8 @@ import raza from '@/assets/raza.webp';
 import road from '@/assets/road-photo.webp';
 import enta from '@/assets/p-enta.webp';
 import sleep from '@/assets/sleep-app.webp';
+import src from '@/assets/src-assistant.webp';
+import talosian from '@/assets/p-talosian.webp';
 import vimo from '@/assets/vimo.webp';
 import vin from '@/assets/s-vin.webp';
 import visualizer from '@/assets/car-visualizer.webp';
@@ -107,14 +108,14 @@ export const projects: Project[] = [
     name: 'SRC Assistant',
     line: 'Reads a company’s website, learns the brand, and posts every day until told to stop.',
     fields: ['AI agents', 'Shops and brands'],
-    img: brand,
+    img: src,
     href: 'https://src-assistant.saitarewardscorporation.com',
-    note: 'Sample data',
   },
   {
     name: 'Talosian',
     line: 'Trades by the owner’s rules, with keys no server can read.',
     fields: ['Finance'],
+    img: talosian,
     slug: 'talosian',
   },
   {
