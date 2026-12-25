@@ -8,24 +8,28 @@ import {
   type ReactNode,
   useDeferredValue,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
 import {
   EquirectangularReflectionMapping,
   NoToneMapping,
+  type DirectionalLight,
+  type Group,
   type Mesh,
+  type Texture,
 } from 'three';
 import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js';
 import { BakeLoader, bakes } from './bakes';
 import { Devices } from './Devices';
 import { Hero } from './Hero';
 import { Lens } from './Lens';
-import { palettes, type ThemeName } from './palette';
+import { look, mix, type ThemeName } from './palette';
 import { Rig } from './Rig';
 import { film, useLoading } from './store';
-import { World } from './World';
+import { Air, World } from './World';
+import { Inside, outside } from './Inside';
+import { Projects } from './Projects';
 
 /** Screenshot builds draw frames by hand, one at a time. */
 const TEST = process.env.NEXT_PUBLIC_FILM_TEST === '1';
@@ -64,12 +68,19 @@ function Ready({ theme }: { theme: ThemeName }) {
       // Fetch the other theme quietly, so switching is instant.
       const other = theme === 'dark' ? 'light' : 'dark';
       setTimeout(() => {
-        useLoader.preload(HallLoader, `/film/env-${other}.exr`);
+        useLoader.preload(HallLoader, [
+          '/film/env-dark.exr',
+          `/film/env-${other}.exr`,
+        ]);
         useLoader.preload(BakeLoader, [
           `/film/deskOn-${other}.webp`,
           `/film/deskOff-${other}.webp`,
         ]);
-        useLoader.preload(BakeLoader, `/film/hall-${other}.webp`);
+        for (const part of ['hall', 'floor'])
+          useLoader.preload(BakeLoader, [
+            `/film/${part}-dark.webp`,
+            `/film/${part}-${other}.webp`,
+          ]);
       }, 1500);
     }
   });
@@ -101,37 +112,41 @@ class Safe extends Component<{ children: ReactNode }, { bad: boolean }> {
   }
 }
 
-/** Reflections: a picture of the hall itself, taken from the desk. */
+/** Reflections: a picture of the hall itself, taken from the desk. The film
+ *  opens at night, so the light theme needs both pictures. */
 function Light({ theme }: { theme: ThemeName }) {
-  const p = palettes[theme];
-  const dark = theme === 'dark';
-  const env = useLoader(HallLoader, `/film/env-${theme}.exr`);
-  const get = useThree((s) => s.get);
-  useLayoutEffect(() => {
-    const { scene } = get();
-    scene.environment = env;
-    scene.environmentIntensity = p.env;
+  const [night, day] = useLoader(HallLoader, [
+    '/film/env-dark.exr',
+    `/film/env-${theme}.exr`,
+  ]);
+  const key = useRef<DirectionalLight>(null);
+  const cool = useRef<DirectionalLight>(null);
+  const green = useRef<DirectionalLight>(null);
+  useFrame(({ scene }) => {
+    const d = look.day;
+    scene.environment = (d > 0.4 ? day : night) as Texture;
+    scene.environmentIntensity = look.env;
     scene.environmentRotation.set(0, bakes.turn, 0);
-  }, [env, get, p]);
+    if (key.current) key.current.intensity = look.key;
+    if (cool.current) cool.current.intensity = mix(2.4, 1, d);
+    if (green.current) green.current.intensity = mix(1.5, 0.4, d);
+  });
   return (
     <>
-      <directionalLight
-        position={[-9, 17, 10]}
-        intensity={p.key}
-        color={dark ? '#dcecff' : '#ffffff'}
-      />
-      <directionalLight
-        position={[12, 7, -16]}
-        intensity={dark ? 2.4 : 1}
-        color={dark ? '#7fb8ff' : '#ffffff'}
-      />
-      <directionalLight
-        position={[-16, 5, -8]}
-        intensity={dark ? 1.5 : 0.4}
-        color={dark ? '#2fe09b' : '#d5f7ea'}
-      />
+      <directionalLight ref={key} position={[-9, 17, 10]} color="#e6f1ff" />
+      <directionalLight ref={cool} position={[12, 7, -16]} color="#a5ccff" />
+      <directionalLight ref={green} position={[-16, 5, -8]} color="#5fe6b0" />
     </>
   );
+}
+
+/** The hall and the desk. Not drawn while the camera is in the display. */
+function Outside({ children }: { children: ReactNode }) {
+  const ref = useRef<Group>(null);
+  useFrame(() => {
+    if (ref.current) ref.current.visible = outside();
+  });
+  return <group ref={ref}>{children}</group>;
 }
 
 export default function Stage({
@@ -189,11 +204,16 @@ export default function Stage({
         />
         <Safe>
           <Suspense fallback={null}>
-            <Rig still={still} />
+            <Rig still={still} theme={theme} />
             <Light theme={theme} />
-            <World theme={theme} still={still} phone={phone} sky={sky} />
-            <Devices theme={theme} still={still} />
-            <Hero theme={theme} still={still} rich={rich} />
+            <Outside>
+              <World theme={theme} phone={phone} sky={sky} />
+              <Devices theme={theme} still={still} />
+              <Hero still={still} rich={rich} />
+            </Outside>
+            <Air still={still} phone={phone} />
+            {!still && <Inside theme={theme} phone={phone} />}
+            {!still && <Projects phone={phone} />}
             <Lens theme={theme} rich={rich} still={still} sky={sky} />
             <Ready theme={theme} />
             {TEST && <Shoot />}

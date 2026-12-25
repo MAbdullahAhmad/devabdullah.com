@@ -11,7 +11,7 @@ export default function Home() {
       <Film />
       <section className="overflow-clip py-[var(--gap)]">
         <div className="wrap flex flex-wrap items-end justify-between gap-8">
-          <h2 className="max-w-[14ch]">Things I’ve built.</h2>
+          <h2 className="max-w-[14ch]">More of my work.</h2>
           <Button asChild>
             <Link href="/work">See all projects</Link>
           </Button>

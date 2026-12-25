@@ -19,7 +19,7 @@ import kiosk from '@/assets/s-kiosk.webp';
 import search from '@/assets/s-search.webp';
 import { BakeLoader, bakes } from './bakes';
 import layout from './layout.json';
-import { mix, palettes, smooth, type ThemeName } from './palette';
+import { look, mix, palettes, smooth, type ThemeName } from './palette';
 import {
   appScreen,
   codeScreen,
@@ -28,7 +28,9 @@ import {
   keycaps,
   wood,
 } from './screens';
-import { heroTrack } from './timeline';
+import { film } from './store';
+import { heroTrack, waterTrack } from './timeline';
+import { isLoose } from './Inside';
 
 type Name = keyof typeof layout;
 /** Where each thing drifts in from, how it is turned, and when it lands. */
@@ -45,6 +47,17 @@ const ENTRY: Record<Name, { from: number[]; turn: number[]; at: number }> = {
   dock: { from: [2, 4, 6], turn: [0.4, 1.6, 0], at: 0.36 },
   phone: { from: [4, 7, 5], turn: [-0.8, 2.6, 0.5], at: 0.42 },
   notebook: { from: [6, 4, 6], turn: [0.9, -1, 0.7], at: 0.4 },
+};
+
+/** Under water the light things leave the desk: how far, and how they turn. */
+const FLOATS: Partial<Record<Name, { by: number[]; turn: number[] }>> = {
+  mug: { by: [-0.9, 2.6, 0.9], turn: [0.9, 0.4, 1.3] },
+  phone: { by: [0.4, 2.1, 1.6], turn: [0.5, -0.9, 0.7] },
+  notebook: { by: [0.7, 1.7, 0.4], turn: [0.7, 0.8, -0.5] },
+  mouse: { by: [0.5, 1.2, 1.2], turn: [-0.6, 1.1, 0.8] },
+  keyboard: { by: [-0.7, 1.0, 1.1], turn: [0.42, -0.3, 0.24] },
+  tablet: { by: [0.5, 1.5, -0.5], turn: [-0.25, 0.4, -0.3] },
+  laptop: { by: [-0.5, 0.7, 0.2], turn: [0.12, 0.16, 0.13] },
 };
 
 const physical = (o: ConstructorParameters<typeof MeshPhysicalMaterial>[0]) =>
@@ -68,8 +81,16 @@ function useMaterials(theme: ThemeName) {
         polygonOffsetFactor: -4,
         polygonOffsetUnits: -16,
       });
+    const full = displayScreen([i, s, c], dark);
+    const empty = displayScreen([], dark);
+    const display = screen(full, 0.95);
+    display.userData = { full, empty };
+    // the windows leave the wallpaper once they are loose objects
+    display.onBeforeRender = () => {
+      display.emissiveMap = isLoose(film.time) ? empty : full;
+    };
     return {
-      screenDisplay: screen(displayScreen([i, s, c], dark), 0.95),
+      screenDisplay: display,
       screenLaptop: screen(codeScreen(dark), 1),
       screenTablet: screen(appScreen(c, 1400, 980), 0.95),
       screenPhone: screen(appScreen(k, 644, 1404, true), 0.95),
@@ -139,6 +160,8 @@ function useMaterials(theme: ThemeName) {
     () => () =>
       Object.values(lit).forEach((m) => {
         m.emissiveMap?.dispose();
+        (m.userData.full as Texture | undefined)?.dispose();
+        (m.userData.empty as Texture | undefined)?.dispose();
         m.map?.dispose();
         m.dispose();
       }),
@@ -211,7 +234,12 @@ function Top({ mesh, theme }: { mesh: Mesh; theme: ThemeName }) {
   const ref = useRef<Mesh>(null);
   useFrame(() => {
     const u = (ref.current?.material as MeshPhysicalMaterial).userData;
-    u.uLanded.value = smooth((heroTrack.value.arrive - 0.55) / 0.45);
+    u.uLanded.value =
+      smooth((heroTrack.value.arrive - 0.55) / 0.45) *
+      (1 - 0.75 * waterTrack.value.float);
+    // still night in the hall when the desk first shows
+    const dim = theme === 'light' ? mix(0.12, 1, look.day) : 1;
+    u.uGains.value = [bakes[theme].deskOn * dim, bakes[theme].deskOff * dim];
   });
   return (
     <mesh
@@ -232,6 +260,7 @@ export function Devices({
 }) {
   const { nodes } = useGLTF('/film/desk.glb');
   const mats = useMaterials(theme);
+  const [spin, turn] = useMemo(() => [new Euler(), new Quaternion()], []);
   const groups = useRef<Partial<Record<Name, Group | null>>>({});
   const parts = useMemo(
     () =>
@@ -270,6 +299,8 @@ export function Devices({
 
   useFrame(({ clock }) => {
     const { arrive, frame } = heroTrack.value;
+    const { float: adrift } = waterTrack.value;
+    const time = clock.elapsedTime;
     parts.forEach(({ name, at, rest, loose }, i) => {
       const g = groups.current[name];
       if (!g) return;
@@ -286,6 +317,19 @@ export function Devices({
         at.z + e.from[2]! * away,
       );
       g.quaternion.slerpQuaternions(loose, rest, t);
+      const f = FLOATS[name];
+      if (f && adrift > 0) {
+        const a = still ? 0 : time * 0.35 + i * 1.7;
+        g.position.x += (f.by[0]! + Math.sin(a) * 0.22) * adrift;
+        g.position.y += (f.by[1]! + Math.sin(a * 1.3) * 0.2) * adrift;
+        g.position.z += (f.by[2]! + Math.cos(a * 0.8) * 0.2) * adrift;
+        spin.set(
+          (f.turn[0]! + Math.sin(a * 0.9) * 0.14) * adrift,
+          (f.turn[1]! + Math.sin(a * 0.6) * 0.3) * adrift,
+          (f.turn[2]! + Math.cos(a * 0.7) * 0.14) * adrift,
+        );
+        g.quaternion.multiply(turn.setFromEuler(spin));
+      }
       if (name === 'frame') {
         const m = mats.frame!;
         m.transparent = frame < 0.999;

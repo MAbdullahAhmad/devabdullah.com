@@ -1,3 +1,6 @@
+/** Height of the hall's floor. */
+export const FLOOR = -7.2;
+
 /** Where the portrait stands on the desk. */
 export const HERO_X = 4.75;
 export const HERO_Z = -0.6;
@@ -36,3 +39,13 @@ export function heroPose(aspect: number) {
     },
   };
 }
+
+/** The display's picture area, in world units. */
+export const SCREEN = { x: 0, y: 3.02, z: -1.5, w: 5.97, h: 3.36 } as const;
+const TAN27 = Math.tan((13.5 * Math.PI) / 180);
+
+/** How far the camera stands when the display exactly fills the picture. */
+export const screenDistance = (aspect: number) =>
+  (Math.min(SCREEN.h, SCREEN.w / aspect) * 0.92) / 2 / TAN27;
+/** Height of the picture at a distance of 1, once inside. */
+export const VIEW = TAN27 * 2;

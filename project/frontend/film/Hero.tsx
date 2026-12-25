@@ -6,7 +6,7 @@ import {
   useTexture,
 } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { useLayoutEffect, useMemo, useRef, type ElementRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import {
   CanvasTexture,
   SRGBColorSpace,
@@ -17,12 +17,10 @@ import {
 } from 'three';
 import portrait from '@/assets/portrait.webp';
 import { HERO_X, HERO_Z } from './framing';
-import { mix, smooth, type ThemeName } from './palette';
+import { smooth } from './palette';
 import { Pane } from './Pane';
 import { heroTrack } from './timeline';
 import { Words } from './Words';
-
-type Glass = ElementRef<typeof MeshTransmissionMaterial>;
 
 /** Things on this layer are seen by the camera but not mirrored in water. */
 export const NO_MIRROR = 1;
@@ -48,15 +46,7 @@ function useBackdrop() {
   }, []);
 }
 
-export function Hero({
-  theme,
-  still,
-  rich,
-}: {
-  theme: ThemeName;
-  still: boolean;
-  rich: boolean;
-}) {
+export function Hero({ still, rich }: { still: boolean; rich: boolean }) {
   const photo = useTexture(portrait.src, (t) => {
     t.colorSpace = SRGBColorSpace;
     t.anisotropy = 8;
@@ -65,9 +55,7 @@ export function Hero({
   const person = useRef<Group>(null);
   const back = useRef<Mesh>(null);
   const pane = useRef<Group>(null);
-  const block = useRef<Mesh>(null);
-  const rim = useRef<Mesh>(null);
-  const bend = useRef<Glass>(null);
+  const glass = useRef<Mesh>(null);
   const eye = useRef({ x: 0, y: 0 });
 
   useLayoutEffect(() => {
@@ -88,39 +76,33 @@ export function Hero({
       back.current.visible = f > 0.004;
       (back.current.material as MeshBasicMaterial).opacity = f;
     }
-    const s = smooth(h.settle);
+    // The pane in front of him slides aside and out of the picture. It never
+    // grows or passes his face; the frame on the desk has glass of its own.
+    const s = h.settle;
     const bob = still ? 0 : Math.sin(clock.elapsedTime * 0.55) * 0.025;
     if (pane.current) {
-      // The pane slides over his jacket and becomes the frame's glass.
+      pane.current.visible = s < 0.995;
       pane.current.position.set(
-        mix(HERO_X - 0.74 + x * 0.09, HERO_X, s),
-        mix(1.16 + bob + y * 0.05, 1.735, s),
-        mix(HERO_Z + 0.62, HERO_Z + 0.02, s),
+        HERO_X - 0.74 + x * 0.09 - s * 2.6,
+        1.16 + bob + y * 0.05 - s * 1.15,
+        HERO_Z + 0.62 + s * 0.5,
       );
       pane.current.rotation.set(
-        mix(-0.06 + y * 0.06, 0, s),
-        mix(0.36 + x * 0.1, 0, s),
-        mix(0.07, 0, s),
+        -0.06 + y * 0.06,
+        0.36 + x * 0.1 + s * 0.5,
+        0.07 + s * 0.35,
       );
-      const m = bend.current;
-      if (m) {
-        // Flat glass bends nothing, so the picture stays true once framed.
-        m.thickness = 0.4 * (1 - s);
-        m.distortion = 0.18 * (1 - s);
-        m.chromaticAberration = 0.12 * (1 - s);
-        m.roughness = 0.04 * (1 - s);
-      }
-      if (block.current) block.current.visible = s < 0.72;
-      if (rim.current)
-        (rim.current.material as ShaderMaterial).uniforms.uAlpha!.value =
-          1 - s * 0.8;
-      pane.current.scale.set(mix(1, 1.69, s), mix(1, 3.13, s), mix(1, 0.1, s));
+    }
+    if (glass.current) {
+      glass.current.visible = f > 0.01;
+      (glass.current.material as ShaderMaterial).uniforms.uAlpha!.value =
+        f * 0.4;
     }
   });
 
   return (
     <>
-      <Words theme={theme} />
+      <Words />
       <mesh ref={back} visible={false} position={[HERO_X, 1.735, HERO_Z - 0.1]}>
         <planeGeometry args={[2.44, 3.24]} />
         <meshBasicMaterial map={backdrop} transparent toneMapped={false} />
@@ -139,14 +121,12 @@ export function Hero({
       <group ref={pane}>
         {rich && (
           <RoundedBox
-            ref={block}
             args={[1.42, 1.02, 0.1]}
             radius={0.048}
             smoothness={6}
             renderOrder={6}
           >
             <MeshTransmissionMaterial
-              ref={bend}
               samples={6}
               resolution={768}
               transmission={1}
@@ -159,19 +139,21 @@ export function Hero({
               distortionScale={0.35}
               temporalDistortion={still ? 0 : 0.05}
               envMapIntensity={0.7}
-              color={theme === 'dark' ? '#e2f3ff' : '#ffffff'}
+              color="#e2f3ff"
             />
           </RoundedBox>
         )}
-        <Pane
-          ref={rim}
-          w={1.42}
-          h={1.02}
-          z={0.06}
-          body={rich ? 0.01 : 0.08}
-          order={7}
-        />
+        <Pane w={1.42} h={1.02} z={0.06} body={rich ? 0.01 : 0.08} order={7} />
       </group>
+      <Pane
+        ref={glass}
+        w={2.4}
+        h={3.2}
+        radius={0.05}
+        body={0.01}
+        at={[HERO_X, 1.735, HERO_Z + 0.03]}
+        order={5}
+      />
     </>
   );
 }

@@ -6,6 +6,10 @@ export const film = {
   progress: 0,
   /** how fast the visitor is moving through it; bends the lens */
   velocity: 0,
+  /** seconds on the timeline, after the camera's lag */
+  time: 0,
+  /** height of the water */
+  level: -7.7,
 };
 
 /** How far the page has loaded, for the splash screen. */

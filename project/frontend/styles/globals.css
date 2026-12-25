@@ -52,7 +52,10 @@
   --display: Gloock, 'Times New Roman', serif;
 }
 .dark,
-.deep {
+.deep,
+.night,
+[data-night] header.site,
+.splash {
   color-scheme: dark;
   --bg: #040b17;
   --ink: #eef5fd;
@@ -207,6 +210,11 @@
   }
   .sec {
     padding-block: var(--gap);
+  }
+  .night,
+  [data-night] header.site,
+  .splash {
+    color: var(--ink);
   }
   .deep {
     background:

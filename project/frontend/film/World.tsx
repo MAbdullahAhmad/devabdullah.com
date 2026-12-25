@@ -2,7 +2,7 @@
 
 import { useGLTF } from '@react-three/drei';
 import { useFrame, useLoader } from '@react-three/fiber';
-import { useEffect, useLayoutEffect, useMemo, useRef, type Ref } from 'react';
+import { useLayoutEffect, useMemo, useRef, type Ref } from 'react';
 import {
   Color,
   DynamicDrawUsage,
@@ -10,7 +10,6 @@ import {
   ExtrudeGeometry,
   Matrix4,
   MeshPhysicalMaterial,
-  PlaneGeometry,
   Quaternion,
   ShaderMaterial,
   Shape,
@@ -19,30 +18,36 @@ import {
   type Mesh,
   type Texture,
 } from 'three';
-import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { BakeLoader, bakes } from './bakes';
-import { HERO_X } from './framing';
+import { FLOOR, HERO_X } from './framing';
 import { caustics, noise } from './glsl';
-import { palettes, type ThemeName } from './palette';
+import { Bubbles, Ground } from './Ground';
+import { look, mix, type ThemeName } from './palette';
 import { film } from './store';
-import { heroTrack } from './timeline';
+import { heroTrack, insideTrack, waterTrack } from './timeline';
 
-export const FLOOR = -7.2;
 /** Centre of the round opening in the far wall. */
 export const OPENING = [15.5, 9, -60] as const;
 
 const ease = (dt: number, k = 4) => 1 - Math.exp(-dt * k);
 
 /** Walls, fins and steps: light baked in Blender, moving light added live. */
-function Hall({ theme, map }: { theme: ThemeName; map: Texture }) {
+function Hall({ theme }: { theme: ThemeName }) {
+  const [night, dayMap] = useLoader(BakeLoader, [
+    '/film/hall-dark.webp',
+    `/film/hall-${theme}.webp`,
+  ]) as [Texture, Texture];
   const { nodes } = useGLTF('/film/hall.glb');
-  const p = palettes[theme];
   const material = useMemo(
     () =>
       new ShaderMaterial({
         uniforms: {
           uMap: { value: null },
-          uGain: { value: 1 },
+          uDayMap: { value: null },
+          uGains: { value: [1, 1] },
+          uDay: { value: 0 },
+          uFlood: { value: 0 },
+          uLevel: { value: 0 },
           uTime: { value: 0 },
           uPlaster: { value: new Color() },
           uCaustic: { value: new Color() },
@@ -63,8 +68,9 @@ function Hall({ theme, map }: { theme: ThemeName; map: Texture }) {
           precision highp float;
           varying vec2 vUv;
           varying vec3 vWorld, vNormalW;
-          uniform sampler2D uMap;
-          uniform float uGain, uTime, uDensity;
+          uniform sampler2D uMap, uDayMap;
+          uniform vec2 uGains;
+          uniform float uDay, uFlood, uLevel, uTime, uDensity;
           uniform vec3 uPlaster, uCaustic, uHaze;
           ${noise}
           ${caustics}
@@ -74,14 +80,16 @@ function Hall({ theme, map }: { theme: ThemeName; map: Texture }) {
             // hand-finished plaster: broad clouds, fine trowel marks
             float tone = 0.86 + 0.2 * fbm(s * 0.13) + 0.1 * fbm(s * vec2(0.9, 2.6));
             tone -= 0.05 * smoothstep(0.62, 0.7, fbm(s * 0.6 + 9.0));
-            vec3 light = texture2D(uMap, vUv).rgb * uGain;
+            vec3 light = mix(texture2D(uMap, vUv).rgb * uGains.x, texture2D(uDayMap, vUv).rgb * uGains.y, uDay);
             light = mix(light, vec3(dot(light, vec3(0.3, 0.5, 0.2))), 0.3);
             vec3 col = uPlaster * tone * light;
-            float up = vWorld.y - (${FLOOR.toFixed(1)});
+            float up = vWorld.y - uLevel;
             float near = exp(-max(up, 0.0) * 0.085);
+            if (uFlood > 0.0) {
             vec2 q = s * 0.62 + vec2(0.0, up * 0.12);
             q += 0.5 * vec2(vnoise(s * 0.3 + uTime * 0.1), vnoise(s * 0.3 - uTime * 0.08));
-            col += uCaustic * caustic(q, uTime * 0.42 + 20.0) * near * tone;
+            col += uFlood * uCaustic * caustic(q, uTime * 0.42 + 20.0) * near * tone;
+            }
             float d = length(vWorld - cameraPosition);
             col = mix(uHaze, col, exp(-d * d * uDensity * uDensity));
             gl_FragColor = vec4(col, 1.0);
@@ -93,12 +101,17 @@ function Hall({ theme, map }: { theme: ThemeName; map: Texture }) {
   useFrame(({ clock }) => {
     const u = (mesh.current?.material as ShaderMaterial).uniforms;
     u.uTime!.value = clock.elapsedTime;
-    u.uMap!.value = map;
-    u.uGain!.value = bakes[theme].hall;
-    u.uPlaster!.value.copy(p.plaster);
-    u.uCaustic!.value.copy(p.caustic);
-    u.uHaze!.value.copy(p.haze);
-    u.uDensity!.value = p.hazeDensity;
+    u.uMap!.value = night;
+    u.uDayMap!.value = dayMap;
+    u.uGains!.value = [bakes.dark.hall, bakes[theme].hall];
+    u.uDay!.value = look.day;
+    const { level, wet } = waterTrack.value;
+    u.uFlood!.value = wet * (level < 6 ? 1 : 0.4);
+    u.uLevel!.value = Math.max(level, FLOOR);
+    u.uPlaster!.value.copy(look.plaster);
+    u.uCaustic!.value.copy(look.caustic);
+    u.uHaze!.value.copy(look.haze);
+    u.uDensity!.value = look.hazeDensity;
   });
   return (
     <mesh
@@ -110,7 +123,7 @@ function Hall({ theme, map }: { theme: ThemeName; map: Texture }) {
 }
 
 /** What the opening looks out on: slow clouds, with northern lights at night. */
-function Sky({ theme, ref }: { theme: ThemeName; ref: Ref<Mesh> }) {
+function Sky({ ref }: { ref: Ref<Mesh> }) {
   const material = useMemo(
     () =>
       new ShaderMaterial({
@@ -159,13 +172,12 @@ function Sky({ theme, ref }: { theme: ThemeName; ref: Ref<Mesh> }) {
   const own = useRef<Mesh>(null);
   useFrame(({ clock }) => {
     const u = (own.current?.material as ShaderMaterial).uniforms;
-    const p = palettes[theme];
     u.uTime!.value = clock.elapsedTime + 30;
-    u.uNight!.value = theme === 'dark' ? 1 : 0;
-    u.uA!.value.copy(p.skyA);
-    u.uB!.value.copy(p.skyB);
-    u.uC!.value.copy(p.skyC);
-    u.uGain!.value = p.skyGain;
+    u.uNight!.value = 1 - look.day;
+    u.uA!.value.copy(look.skyA);
+    u.uB!.value.copy(look.skyB);
+    u.uC!.value.copy(look.skyC);
+    u.uGain!.value = look.skyGain;
   });
   return (
     <group position={[OPENING[0], OPENING[1], OPENING[2] - 10.5]}>
@@ -181,88 +193,6 @@ function Sky({ theme, ref }: { theme: ThemeName; ref: Ref<Mesh> }) {
       </mesh>
     </group>
   );
-}
-
-/** Still, shallow water that mirrors the hall. */
-function Water({ theme, detail }: { theme: ThemeName; detail: number }) {
-  const mirror = useMemo(() => {
-    const r = new Reflector(new PlaneGeometry(190, 150), {
-      textureWidth: detail * 1.6,
-      textureHeight: detail,
-      multisample: 0,
-      clipBias: 0.01,
-      shader: {
-        name: 'Water',
-        uniforms: {
-          color: { value: null },
-          tDiffuse: { value: null },
-          textureMatrix: { value: null },
-          uTime: { value: 0 },
-          uDeep: { value: new Color() },
-          uHaze: { value: new Color() },
-          uDensity: { value: 0 },
-          uStir: { value: 0 },
-        },
-        vertexShader: /* glsl */ `
-          uniform mat4 textureMatrix;
-          varying vec4 vProj;
-          varying vec3 vWorld;
-          void main() {
-            vProj = textureMatrix * vec4(position, 1.0);
-            vec4 w = modelMatrix * vec4(position, 1.0);
-            vWorld = w.xyz;
-            gl_Position = projectionMatrix * viewMatrix * w;
-          }`,
-        fragmentShader: /* glsl */ `
-          precision highp float;
-          uniform sampler2D tDiffuse;
-          uniform float uTime, uDensity, uStir;
-          uniform vec3 uDeep, uHaze;
-          varying vec4 vProj;
-          varying vec3 vWorld;
-          ${noise}
-          float h(vec2 p) {
-            float t = uTime * 0.35;
-            return fbm(p * vec2(0.28, 0.75) + vec2(t * 0.4, t))
-                 + 0.35 * fbm(p * vec2(1.4, 3.1) - vec2(t * 1.3, t * 0.5));
-          }
-          void main() {
-            vec2 p = vWorld.xz;
-            float d = length(vWorld - cameraPosition);
-            float e = 0.12;
-            vec2 g = vec2(h(p + vec2(e, 0.0)) - h(p - vec2(e, 0.0)),
-                          h(p + vec2(0.0, e)) - h(p - vec2(0.0, e))) / (2.0 * e);
-            vec2 uv = vProj.xy / vProj.w;
-            uv += g * vec2(0.02, 0.06) * (1.0 + uStir * 2.0) * clamp(14.0 / d, 0.12, 1.0);
-            vec3 r = texture2D(tDiffuse, uv).rgb;
-            r += texture2D(tDiffuse, uv + vec2(0.0, 0.004)).rgb;
-            r += texture2D(tDiffuse, uv - vec2(0.0, 0.004)).rgb;
-            r /= 3.0;
-            vec3 v = normalize(cameraPosition - vWorld);
-            vec3 n = normalize(vec3(-g.x * 0.12, 1.0, -g.y * 0.12));
-            float f = 0.05 + 0.95 * pow(1.0 - max(dot(v, n), 0.0), 3.2);
-            vec3 col = mix(uDeep, r, clamp(f * 1.25, 0.0, 0.94));
-            col = mix(uHaze, col, exp(-d * d * uDensity * uDensity));
-            gl_FragColor = vec4(col, 1.0);
-          }`,
-      },
-    });
-    r.rotation.x = -Math.PI / 2;
-    r.position.set(8, FLOOR, 0);
-    return r;
-  }, [detail]);
-  useEffect(() => () => mirror.dispose(), [mirror]);
-  const ref = useRef<Reflector>(null);
-  useFrame(({ clock }) => {
-    const u = (ref.current?.material as ShaderMaterial).uniforms;
-    const p = palettes[theme];
-    u.uTime!.value = clock.elapsedTime;
-    u.uDeep!.value.copy(p.water);
-    u.uHaze!.value.copy(p.haze);
-    u.uDensity!.value = p.hazeDensity;
-    u.uStir!.value = Math.min(1, Math.abs(film.velocity) * 3);
-  });
-  return <primitive ref={ref} object={mirror} />;
 }
 
 const rounded = (w: number, h: number, r: number, depth: number) => {
@@ -305,15 +235,7 @@ const rand = (seed: number) => () => {
 };
 
 /** Loose sheets of glass, shaped like screens, adrift in the hall. */
-function Shards({
-  theme,
-  count,
-  still,
-}: {
-  theme: ThemeName;
-  count: number;
-  still: boolean;
-}) {
+function Shards({ count, still }: { count: number; still: boolean }) {
   const refs = useRef<(InstancedMesh | null)[]>([]);
   const kinds = useMemo(() => {
     const next = rand(20261225);
@@ -400,10 +322,9 @@ function Shards({
       });
       mesh.instanceMatrix.needsUpdate = true;
       const m = mesh.material as MeshPhysicalMaterial;
-      const p = palettes[theme];
-      m.color.lerp(p.glass, ease(dt));
-      m.opacity = p.glassAlpha;
-      m.envMapIntensity = theme === 'dark' ? 2.6 : 1.5;
+      m.color.lerp(look.glass, ease(dt));
+      m.opacity = look.glassAlpha * insideTrack.value.air;
+      m.envMapIntensity = mix(2.6, 1.5, look.day);
     });
   });
   return kinds.map(({ geometry, list }, k) => (
@@ -420,7 +341,7 @@ function Shards({
 }
 
 /** Fine dust, only visible where it catches the light. */
-function Dust({ theme, count }: { theme: ThemeName; count: number }) {
+function Dust({ count }: { count: number }) {
   const data = useMemo(() => {
     const next = rand(77);
     const a = new Float32Array(count * 3);
@@ -470,7 +391,9 @@ function Dust({ theme, count }: { theme: ThemeName; count: number }) {
     u.uTime!.value = clock.elapsedTime;
     u.uPx!.value = gl.getPixelRatio();
     u.uGain!.value =
-      (theme === 'dark' ? 0.4 : 0.16) * (1 - 0.4 * heroTrack.value.settle);
+      mix(0.4, 0.16, look.day) *
+      insideTrack.value.air *
+      (1 - 0.4 * heroTrack.value.settle);
   });
   return (
     <points frustumCulled={false} renderOrder={1}>
@@ -482,25 +405,31 @@ function Dust({ theme, count }: { theme: ThemeName; count: number }) {
   );
 }
 
+/** Drifting glass and dust. They follow the film everywhere it goes. */
+export function Air({ still, phone }: { still: boolean; phone: boolean }) {
+  return (
+    <>
+      <Shards still={still} count={phone ? 36 : 84} />
+      <Dust count={phone ? 160 : 520} />
+    </>
+  );
+}
+
 export function World({
   theme,
-  still,
   phone,
   sky,
 }: {
   theme: ThemeName;
-  still: boolean;
   phone: boolean;
   sky: Ref<Mesh>;
 }) {
-  const map = useLoader(BakeLoader, `/film/hall-${theme}.webp`);
   return (
     <>
-      <Hall theme={theme} map={map} />
-      <Sky theme={theme} ref={sky} />
-      <Water theme={theme} detail={phone ? 320 : 720} />
-      <Shards theme={theme} still={still} count={phone ? 36 : 84} />
-      <Dust theme={theme} count={phone ? 160 : 520} />
+      <Hall theme={theme} />
+      <Sky ref={sky} />
+      <Ground theme={theme} detail={phone ? 320 : 720} />
+      <Bubbles count={phone ? 60 : 180} />
     </>
   );
 }

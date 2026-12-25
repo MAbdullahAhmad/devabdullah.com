@@ -6,14 +6,14 @@ import { useEffect, useRef } from 'react';
 import { projects } from '@/content/work';
 
 const PICK = [
-  'CarrierScout',
-  'EigenDots',
-  'HTask / EntaAI',
-  '1016 Visualizer',
-  'EigenPipe',
-  'A2 Properties',
-  'HMC Holding',
-  'Ryft configurator',
+  'SRC Assistant',
+  'IQMetric',
+  'EstateVista',
+  'EigenCampaigns',
+  'ProductRank',
+  'Vimo1',
+  'Haulluxia Logistics',
+  'Sajaawat Ghar',
 ];
 
 /**

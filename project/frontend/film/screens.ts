@@ -122,14 +122,30 @@ function menuBar(x: Pen, w: number, items: string[], s: number) {
   x.textAlign = 'left';
 }
 
+/** Where each window sits on the 2560 x 1440 desktop. */
+export const WINDOWS = [
+  { x: 660, y: 520, w: 1560, h: 760 },
+  { x: 110, y: 120, w: 1330, h: 680 },
+  { x: 1560, y: 104, w: 880, h: 590 },
+] as const;
+
+/** One of those windows as its own picture, for when it leaves the screen. */
+export function windowPicture(shot: Texture, w: number, h: number, scale = 1) {
+  const [c, x] = canvas(w * scale, h * scale);
+  x.scale(scale, scale);
+  windowOf(x, img(shot), 0, 0, w, h);
+  return finish(c, true);
+}
+
 /** The big display: his real product screens, open on one desktop. */
 export function displayScreen(shots: Texture[], dark: boolean) {
   const [c, x] = canvas(2560, 1440);
   wallpaper(x, 2560, 1440, dark);
-  const [inbox, search, car] = shots.map(img);
-  windowOf(x, search!, 110, 120, 1330, 680);
-  windowOf(x, car!, 1560, 104, 880, 590);
-  windowOf(x, inbox!, 660, 520, 1560, 760);
+  // the one in front is drawn last
+  [1, 2, 0].forEach((k) => {
+    const o = WINDOWS[k]!;
+    if (shots[k]) windowOf(x, img(shots[k]), o.x, o.y, o.w, o.h);
+  });
   menuBar(x, 2560, ['Projects', 'File', 'Edit', 'View', 'Window'], 1.15);
   // dock of plain glass tiles
   const n = 9;
@@ -363,4 +379,33 @@ export function wood() {
     x.fillRect(0, y0, 2048, 1.4);
   }
   return finish(c);
+}
+
+/** Lines of type in white, to be tinted by the scene. */
+export function letters(
+  lines: string[],
+  o: {
+    px?: number;
+    font?: string;
+    align?: 'left' | 'center';
+    gap?: number;
+  } = {},
+) {
+  const { px = 200, align = 'left', gap = 1.02 } = o;
+  const font = o.font ?? `400 ${px}px Gloock, "Times New Roman", serif`;
+  const [c, x] = canvas(8, 8);
+  x.font = font;
+  const w = Math.max(...lines.map((l) => x.measureText(l).width)) + px * 0.3;
+  const h = px * (gap * lines.length + 0.35);
+  c.width = Math.ceil(w);
+  c.height = Math.ceil(h);
+  x.font = font;
+  x.fillStyle = '#000';
+  x.fillRect(0, 0, w, h);
+  x.fillStyle = '#fff';
+  x.textAlign = align;
+  lines.forEach((l, i) =>
+    x.fillText(l, align === 'left' ? px * 0.15 : w / 2, px * (0.92 + i * gap)),
+  );
+  return { map: finish(c, true), aspect: w / h };
 }

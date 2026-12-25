@@ -10,7 +10,7 @@ import {
   type MeshBasicMaterial,
 } from 'three';
 import { heroPose, HERO_Z } from './framing';
-import { palettes, smooth, type ThemeName } from './palette';
+import { palettes, smooth } from './palette';
 import { heroTrack } from './timeline';
 
 const PX = 320; // letter size in the texture
@@ -40,7 +40,7 @@ function draw(line: string) {
 }
 
 /** The headline, set in 3D so it can sit behind his shoulder. */
-export function Words({ theme }: { theme: ThemeName }) {
+export function Words() {
   const group = useRef<Group>(null);
   const size = useThree((s) => s.size);
   const { lines, fontSize, x, y } = heroPose(size.width / size.height).text;
@@ -64,7 +64,7 @@ export function Words({ theme }: { theme: ThemeName }) {
   );
   useEffect(() => () => drawn.forEach((d) => d.map.dispose()), [drawn]);
 
-  useFrame((_, dt) => {
+  useFrame(() => {
     const out = heroTrack.value.words;
     group.current?.children.forEach((child, i) => {
       const t = smooth(out * 1.35 - i * 0.18);
@@ -74,7 +74,7 @@ export function Words({ theme }: { theme: ThemeName }) {
       child.visible = t < 0.995;
       const m = (child as Mesh).material as MeshBasicMaterial;
       m.opacity = 1 - smooth(t * 1.25);
-      m.color.lerp(palettes[theme].text, 1 - Math.exp(-dt * 6));
+      m.color.copy(palettes.dark.text);
     });
   });
 

@@ -52,6 +52,7 @@ export function Pane({
   w,
   h,
   z = 0,
+  at,
   radius = 0.09,
   body = 0.05,
   order,
@@ -60,6 +61,7 @@ export function Pane({
   w: number;
   h: number;
   z?: number;
+  at?: [number, number, number];
   radius?: number;
   body?: number;
   order: number;
@@ -81,7 +83,12 @@ export function Pane({
     [w, h, radius, body],
   );
   return (
-    <mesh ref={ref} material={material} position-z={z} renderOrder={order}>
+    <mesh
+      ref={ref}
+      material={material}
+      position={at ?? [0, 0, z]}
+      renderOrder={order}
+    >
       <planeGeometry args={[w, h]} />
     </mesh>
   );
