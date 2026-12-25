@@ -164,7 +164,7 @@ function Far({ children }: { children: ReactNode }) {
 
 /** Pixels drawn per pixel of the page, from the slowest computers up. */
 const SHARP = [1, 1.2, 1.45, 1.75];
-const PHONE = [1, 1.2, 1.4, 1.4];
+const PHONE = [1.3, 1.6, 2, 2.2];
 
 export default function Stage({
   theme: wanted,
@@ -253,7 +253,13 @@ export default function Stage({
             {!still && <Space phone={phone} />}
             {!still && <Inside theme={theme} phone={phone} />}
             {!still && <Projects phone={phone} />}
-            <Lens theme={theme} rich={rich} still={still} sky={sky} />
+            <Lens
+              theme={theme}
+              rich={rich}
+              phone={phone}
+              still={still}
+              sky={sky}
+            />
             <Soon theme={theme} />
             <Warm samples={rich ? 4 : 2} />
             {TEST && <Shoot />}

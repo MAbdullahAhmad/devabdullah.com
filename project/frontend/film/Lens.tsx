@@ -163,11 +163,13 @@ class LensEffect extends Effect {
 export function Lens({
   theme,
   rich,
+  phone,
   still,
   sky,
 }: {
   theme: ThemeName;
   rich: boolean;
+  phone: boolean;
   still: boolean;
   sky: RefObject<Mesh | null>;
 }) {
@@ -186,7 +188,7 @@ export function Lens({
       u.get('uFringe')!.value = still ? 0.2 : v.fringe * mix(1, 0.8, look.day);
       u.get('uBend')!.value = still
         ? 0
-        : Math.max(-1, Math.min(1, film.velocity * 2.2));
+        : Math.max(-1, Math.min(1, film.velocity * 2.2)) * (phone ? 0.1 : 0.6);
       u.get('uTime')!.value = still ? 1 : clock.elapsedTime % 10;
       u.get('uShade')!.value = mix(0.6, 0.2, look.day);
       u.get('uExposure')!.value = v.exposure;
