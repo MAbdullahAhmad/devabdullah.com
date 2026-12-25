@@ -3,47 +3,38 @@
 import {
   MeshTransmissionMaterial,
   RoundedBox,
+  useFBO,
   useTexture,
 } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { useLayoutEffect, useMemo, useRef } from 'react';
-import {
-  CanvasTexture,
-  SRGBColorSpace,
-  type Group,
-  type Mesh,
-  type MeshBasicMaterial,
-  type ShaderMaterial,
-} from 'three';
+import { useLayoutEffect, useRef } from 'react';
+import { HalfFloatType, SRGBColorSpace, type Group, type Mesh } from 'three';
 import portrait from '@/assets/portrait.webp';
 import { HERO_X, HERO_Z } from './framing';
 import { smooth } from './palette';
 import { Pane } from './Pane';
+import { LEAN, Stand } from './Stand';
 import { heroTrack } from './timeline';
 import { Words } from './Words';
 
 /** Things on this layer are seen by the camera but not mirrored in water. */
 export const NO_MIRROR = 1;
 
-/** The studio backdrop of the original photo, for the frame on the desk. */
-function useBackdrop() {
-  return useMemo(() => {
-    const c = document.createElement('canvas');
-    c.width = 384;
-    c.height = 512;
-    const x = c.getContext('2d')!;
-    x.fillStyle = '#04182b';
-    x.fillRect(0, 0, 384, 512);
-    const g = x.createRadialGradient(192, 230, 10, 192, 240, 300);
-    g.addColorStop(0, '#1d7aa6');
-    g.addColorStop(0.5, '#0d466c');
-    g.addColorStop(1, 'rgba(4,24,43,0)');
-    x.fillStyle = g;
-    x.fillRect(0, 0, 384, 512);
-    const t = new CanvasTexture(c);
-    t.colorSpace = SRGBColorSpace;
-    return t;
-  }, []);
+/**
+ * The film's tone curve takes light away from everything dark, which is good
+ * for the room and bad for a face: shadows go black and skin goes orange. This
+ * adds the same amount first, so he comes out the way he was photographed.
+ */
+function asPhotographed(shader: { fragmentShader: string }) {
+  shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <opaque_fragment>',
+    /* glsl */ `
+    float least = min(outgoingLight.r, min(outgoingLight.g, outgoingLight.b));
+    outgoingLight += 0.82 * (least < 0.04 ? sqrt(max(least, 0.0) / 6.25) - least : 0.04);
+    // light falls from above: clean on the face, less toward the desk
+    outgoingLight *= mix(0.62, 1.14, smoothstep(0.05, 0.72, vMapUv.y));
+    #include <opaque_fragment>`,
+  );
 }
 
 export function Hero({ still, rich }: { still: boolean; rich: boolean }) {
@@ -51,18 +42,17 @@ export function Hero({ still, rich }: { still: boolean; rich: boolean }) {
     t.colorSpace = SRGBColorSpace;
     t.anisotropy = 8;
   });
-  const backdrop = useBackdrop();
   const person = useRef<Group>(null);
-  const back = useRef<Mesh>(null);
   const pane = useRef<Group>(null);
-  const glass = useRef<Mesh>(null);
+  const slab = useRef<Mesh>(null);
+  const behind = useFBO(900, 900, { type: HalfFloatType });
   const eye = useRef({ x: 0, y: 0 });
 
   useLayoutEffect(() => {
     pane.current?.traverse((o) => o.layers.set(NO_MIRROR));
   }, [rich]);
 
-  useFrame(({ pointer: p, clock, camera }, dt) => {
+  useFrame(({ pointer: p, clock, camera, gl, scene }, dt) => {
     camera.layers.enable(NO_MIRROR);
     const h = heroTrack.value;
     const k = 1 - Math.exp(-dt * 3);
@@ -72,12 +62,10 @@ export function Hero({ still, rich }: { still: boolean; rich: boolean }) {
     const { x, y } = eye.current;
     if (person.current) person.current.position.x = HERO_X + x * 0.03;
     const f = smooth(h.frame);
-    if (back.current) {
-      back.current.visible = f > 0.004;
-      (back.current.material as MeshBasicMaterial).opacity = f;
-    }
+    // he leans back with the glass, around the desk's edge of it
+    if (person.current) person.current.rotation.x = -LEAN * f;
     // The pane in front of him slides aside and out of the picture. It never
-    // grows or passes his face; the frame on the desk has glass of its own.
+    // grows or passes his face; his stand on the desk has glass of its own.
     const s = h.settle;
     const bob = still ? 0 : Math.sin(clock.elapsedTime * 0.55) * 0.025;
     if (pane.current) {
@@ -93,34 +81,39 @@ export function Hero({ still, rich }: { still: boolean; rich: boolean }) {
         0.07 + s * 0.35,
       );
     }
-    if (glass.current) {
-      glass.current.visible = f > 0.01;
-      (glass.current.material as ShaderMaterial).uniforms.uAlpha!.value =
-        f * 0.4;
+    // What the glass bends: the scene without the glass, drawn fresh each
+    // time and only while the pane is in the picture.
+    if (slab.current && pane.current?.visible) {
+      const clear = gl.autoClear;
+      pane.current.visible = false;
+      gl.autoClear = true;
+      gl.setRenderTarget(behind);
+      gl.render(scene, camera);
+      gl.setRenderTarget(null);
+      gl.autoClear = clear;
+      pane.current.visible = true;
     }
   });
 
   return (
     <>
       <Words />
-      <mesh ref={back} visible={false} position={[HERO_X, 1.735, HERO_Z - 0.1]}>
-        <planeGeometry args={[2.44, 3.24]} />
-        <meshBasicMaterial map={backdrop} transparent toneMapped={false} />
-      </mesh>
-      <group ref={person} position={[HERO_X, 1.63, HERO_Z]}>
-        <mesh renderOrder={4}>
+      <group ref={person} position={[HERO_X, 0.05, HERO_Z]}>
+        <mesh renderOrder={4} position-y={1.58}>
           <planeGeometry args={[2.25, 3]} />
           <meshBasicMaterial
             map={photo}
             transparent
             alphaTest={0.02}
             toneMapped={false}
+            onBeforeCompile={asPhotographed}
           />
         </mesh>
       </group>
       <group ref={pane}>
         {rich && (
           <RoundedBox
+            ref={slab}
             args={[1.42, 1.02, 0.1]}
             radius={0.048}
             smoothness={6}
@@ -128,7 +121,8 @@ export function Hero({ still, rich }: { still: boolean; rich: boolean }) {
           >
             <MeshTransmissionMaterial
               samples={6}
-              resolution={768}
+              buffer={behind.texture}
+              resolution={16}
               transmission={1}
               thickness={0.4}
               roughness={0.04}
@@ -145,15 +139,7 @@ export function Hero({ still, rich }: { still: boolean; rich: boolean }) {
         )}
         <Pane w={1.42} h={1.02} z={0.06} body={rich ? 0.01 : 0.08} order={7} />
       </group>
-      <Pane
-        ref={glass}
-        w={2.4}
-        h={3.2}
-        radius={0.05}
-        body={0.01}
-        at={[HERO_X, 1.735, HERO_Z + 0.03]}
-        order={5}
-      />
+      <Stand />
     </>
   );
 }

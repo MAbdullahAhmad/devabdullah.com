@@ -47,7 +47,7 @@ export interface Still {
 
 /** Pictures from the film on the home page, used on the other pages. */
 export const stills = {
-  about: { wide: wAbout, tall: tAbout, lift: 8, at: '72% 30%' },
+  about: { wide: wAbout, tall: tAbout, lift: 20, at: '72% 50%' },
   broken: { wide: wBroken, tall: tBroken },
   car: { wide: wCar, tall: tCar, lift: 26, at: '78% 50%' },
   crowd: { wide: wCrowd, tall: tCrowd },

@@ -37,11 +37,13 @@ import { isLoose } from './Inside';
 
 type Name = keyof typeof layout;
 /** Where each thing drifts in from, how it is turned, and when it lands. */
-const ENTRY: Record<Name, { from: number[]; turn: number[]; at: number }> = {
+const ENTRY: Record<
+  Exclude<Name, 'frame'>,
+  { from: number[]; turn: number[]; at: number }
+> = {
   display: { from: [-3, 7, -13], turn: [0.7, -0.9, 0.3], at: 0 },
   lamp: { from: [-9, 6, -8], turn: [0.5, 0, 0.9], at: 0.06 },
   laptop: { from: [-9, 5, 1], turn: [-0.6, 1.3, -0.5], at: 0.12 },
-  frame: { from: [0, 0, 0], turn: [0, 0, 0], at: 0 },
   stand: { from: [7, 5, -4], turn: [0.6, 1, 0.4], at: 0.2 },
   tablet: { from: [8, 7, -2], turn: [1.1, -1.4, 0.6], at: 0.3 },
   keyboard: { from: [-2, 5, 5], turn: [1.2, 0.5, -0.4], at: 0.26 },
@@ -51,6 +53,11 @@ const ENTRY: Record<Name, { from: number[]; turn: number[]; at: number }> = {
   phone: { from: [4, 7, 5], turn: [-0.8, 2.6, 0.5], at: 0.42 },
   notebook: { from: [6, 4, 6], turn: [0.9, -1, 0.7], at: 0.4 },
 };
+
+/** The old metal picture frame is not used: `Stand` holds the photo. */
+const THINGS = (Object.keys(layout) as Name[]).filter(
+  (n): n is Exclude<Name, 'frame'> => n !== 'frame',
+);
 
 /** Under water the light things leave the desk: how far, and how they turn. */
 const FLOATS: Partial<Record<Name, { by: number[]; turn: number[] }>> = {
@@ -130,7 +137,6 @@ function useMaterials(theme: ThemeName) {
     () => ({
       alu: physical({ color: p.alu, metalness: 1, roughness: 0.36 }),
       aluDark: physical({ color: p.aluDark, metalness: 1, roughness: 0.38 }),
-      frame: physical({ color: p.alu, metalness: 1, roughness: 0.22 }),
       pad: physical({ color: p.alu, metalness: 0.9, roughness: 0.3 }),
       well: physical({ color: '#060708', roughness: 0.75 }),
       seam: physical({ color: '#15181c', metalness: 0.6, roughness: 0.5 }),
@@ -290,7 +296,7 @@ export function Devices({
   const groups = useRef<Partial<Record<Name, Group | null>>>({});
   const parts = useMemo(
     () =>
-      (Object.keys(layout) as Name[]).map((name) => {
+      THINGS.map((name) => {
         const { p, r } = layout[name];
         const meshes: Mesh[] = [];
         nodes[name]?.traverse((o) => {
@@ -324,15 +330,15 @@ export function Devices({
   );
 
   useFrame(({ clock, size }) => {
-    const { arrive, frame } = heroTrack.value;
+    const { arrive } = heroTrack.value;
     const { float: adrift } = waterTrack.value;
     const time = clock.elapsedTime;
     parts.forEach(({ name, at, rest, loose }, i) => {
       const g = groups.current[name];
       if (!g) return;
       const e = ENTRY[name];
-      const t = name === 'frame' ? 1 : smooth((arrive - e.at) / 0.55);
-      g.visible = name === 'frame' ? frame > 0.004 : t > 0.001;
+      const t = smooth((arrive - e.at) / 0.55);
+      g.visible = t > 0.001;
       const away = 1 - t;
       const float = still
         ? 0
@@ -374,11 +380,6 @@ export function Devices({
           g.quaternion.slerp(turn.setFromEuler(spin), up);
           g.scale.setScalar(mix(1, 1.16, up));
         } else g.scale.setScalar(1);
-      }
-      if (name === 'frame') {
-        const m = mats.frame!;
-        m.transparent = frame < 0.999;
-        m.opacity = mix(0, 1, smooth(frame));
       }
     });
   });
