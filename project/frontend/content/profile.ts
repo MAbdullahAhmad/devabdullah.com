@@ -33,10 +33,9 @@ export const jobs = [
   {
     from: '2021',
     dates: 'Sep 2021 to Oct 2023',
-    company: 'IrvineTek',
-    href: 'https://irvinetek.com/',
+    company: 'Upwork',
     title: 'Senior Software Engineer',
-    line: 'I led work on hospital, legal and hiring software, where a mistake lands on somebody’s desk the same morning.',
+    line: 'I led software for clients in healthcare, law and hiring: systems their teams open first and work in all day.',
     points: [
       'Delivered Camden Health System, hospital management with 25+ modules used in 40+ hospitals.',
       'Built Best Case and Legal Pro System for law firms, and Planet Hiring for screening and video interviews.',

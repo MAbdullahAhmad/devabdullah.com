@@ -1,6 +1,5 @@
 'use client';
 
-import { useGLTF } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import {
@@ -15,6 +14,7 @@ import { card, paint } from './materials';
 import { during } from './motion';
 import { mix } from './palette';
 import { stops } from './scenes';
+import { Person } from './Person';
 import { Sheet, sheetOf } from './Sheet';
 import { Board, risen, stay, Step, Stop, TOP } from './Stop';
 import { film } from './store';
@@ -67,7 +67,6 @@ export function Dots({ screen }: { screen: Texture }) {
   const cards = useRef<(Mesh | null)[]>([]);
   const last = useRef<Group>(null);
   const person = useRef<Group>(null);
-  const { nodes } = useGLTF('/film/parts.glb');
   const maps = useMemo(
     () => [
       bubble('#ffffff', '#2f62e8', 170),
@@ -185,12 +184,8 @@ export function Dots({ screen }: { screen: Texture }) {
           <Sheet map={maps[3]!} w={1.77} h={0.87} radius={0.165} order={5} />
         </group>
       </group>
-      <group ref={person} position={[4.3, 0, 3]} scale={1.75}>
-        <mesh
-          geometry={(nodes.pawn as Mesh).geometry}
-          material={paint.white}
-          castShadow
-        />
+      <group ref={person} position={[4.3, 0, 3]} scale={2.05}>
+        <Person turn={-0.78} />
       </group>
     </Stop>
   );

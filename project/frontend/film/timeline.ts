@@ -31,7 +31,8 @@ export const beats = {
   rest: REST,
 };
 
-type Key = [at: number, value: number];
+/** A key marked `true` is passed without slowing down; the others are stops. */
+type Key = [at: number, value: number, through?: true];
 type Tracks = Record<string, Record<string, Key[]>>;
 
 /** Tracks that ease in and out between keys. */
@@ -319,8 +320,6 @@ const eased: Tracks = {
     '["position","x"]': [
       [9.3, 0],
       [12.3, 0],
-      [13.4, 0],
-      [14.7, 0],
       [16.2, -3.4],
       [18.2, -0.6],
       [19.4, 3.4],
@@ -345,10 +344,9 @@ const eased: Tracks = {
       [51.4, 0],
     ],
     '["position","y"]': [
+      // out of the tunnel and down to the first stop in one glide
       [9.3, 34],
-      [12.3, 34.5],
-      [13.4, 40],
-      [14.7, 39],
+      [11.6, 34.4],
       [16.2, 6.6],
       [18.2, 5.2],
       [19.4, 6.4],
@@ -374,9 +372,7 @@ const eased: Tracks = {
     ],
     '["position","z"]': [
       [9.3, 64],
-      [12.3, 3],
-      [13.4, -1],
-      [14.7, -5],
+      [12.3, 3, true],
       [16.2, -17.5],
       [18.2, -18.6],
       [19.4, -45.5],
@@ -403,8 +399,6 @@ const eased: Tracks = {
     '["target","x"]': [
       [9.3, 0],
       [12.3, 0],
-      [13.4, 0],
-      [14.7, 0],
       [16.2, 11],
       [18.2, 11],
       [19.4, -11],
@@ -430,9 +424,8 @@ const eased: Tracks = {
     ],
     '["target","y"]': [
       [9.3, 34],
-      [12.3, 24],
-      [13.4, 0],
-      [14.7, 0],
+      [12.3, 22, true],
+      [14.2, 6, true],
       [16.2, 3.6],
       [18.2, 3.6],
       [19.4, 3.5],
@@ -459,8 +452,6 @@ const eased: Tracks = {
     '["target","z"]': [
       [9.3, -20],
       [12.3, -60],
-      [13.4, -66],
-      [14.7, -70],
       [16.2, -34],
       [18.2, -34],
       [19.4, -62],
@@ -487,9 +478,7 @@ const eased: Tracks = {
     // which side the subject stands on: 1 right, -1 left
     '["shift"]': [
       [9.3, 0],
-      [12.3, 0],
-      [13.4, 0],
-      [14.7, 0],
+      [13, 0],
       [16.2, 1],
       [18.2, 1],
       [19.4, -1],
@@ -516,8 +505,6 @@ const eased: Tracks = {
     '["fov"]': [
       [9.3, 52],
       [12.3, 58],
-      [13.4, 46],
-      [14.7, 44],
       [16.2, 40],
       [18.2, 38],
       [19.4, 40],
@@ -546,8 +533,7 @@ const eased: Tracks = {
       [9.3, 0],
       [10.6, 9],
       [12.3, 0],
-      [14.7, 0],
-      [15.4, 5],
+      [14.5, 4],
       [16.2, 0],
       [18.2, 0],
       [18.8, -6],
@@ -726,6 +712,21 @@ const even: Tracks = {
 let n = 0;
 const id = () => `k${(n++).toString(36).padStart(4, '0')}`;
 
+type Handles = [number, number, number, number];
+/** Handles that carry the speed through a key, without overshooting it. */
+function pass(a: Key, b: Key, c: Key): Handles {
+  const before = (b[1] - a[1]) / (b[0] - a[0]);
+  const after = (c[1] - b[1]) / (c[0] - b[0]);
+  const speed =
+    before * after > 0 ? (2 * before * after) / (before + after) : 0;
+  return [
+    2 / 3,
+    before ? 1 - speed / before / 3 : 1,
+    1 / 3,
+    after ? speed / after / 3 : 0,
+  ];
+}
+
 function build(): NonNullable<IProjectConfig['state']> {
   const tracksByObject: Record<string, unknown> = {};
   for (const [object, props] of Object.entries({ ...eased, ...even })) {
@@ -738,11 +739,13 @@ function build(): NonNullable<IProjectConfig['state']> {
       trackData[track] = {
         type: 'BasicKeyframedTrack',
         __debugName: `${object}:${path}`,
-        keyframes: keys.map(([position, value]) => ({
+        keyframes: keys.map(([position, value, through], i) => ({
           id: id(),
           position,
           connectedRight: true,
-          handles: [...handles] as [number, number, number, number],
+          handles: through
+            ? pass(keys[i - 1]!, keys[i]!, keys[i + 1]!)
+            : ([...handles] as Handles),
           type: 'bezier',
           value,
         })),

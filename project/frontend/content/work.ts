@@ -218,7 +218,7 @@ export const projects: Project[] = [
   },
 ];
 
-/** Work done as an employee: described in text, without screens. */
+/** Work done for clients: described in text, without screens. */
 export const employment = [
   ['Camden Health System', 'Hospital management, 25+ modules, 40+ hospitals'],
   ['Best Case', 'Law management that runs a firm’s daily operations'],

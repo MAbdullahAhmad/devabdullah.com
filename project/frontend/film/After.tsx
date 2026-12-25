@@ -1,6 +1,6 @@
 'use client';
 
-import { useGLTF, useTexture } from '@react-three/drei';
+import { useTexture } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import {
@@ -17,7 +17,6 @@ import {
   Vector3,
   type Group,
   type InstancedMesh,
-  type Mesh,
 } from 'three';
 import { CarPiece, useCar } from './Car';
 import { block, card, paint } from './materials';
@@ -25,6 +24,7 @@ import { during, rand } from './motion';
 import { mix, smooth } from './palette';
 import { after } from './scenes';
 import { CHAT, letters, messageCard, wood } from './screens';
+import { Person } from './Person';
 import { Sheet } from './Sheet';
 import { film } from './store';
 
@@ -193,10 +193,9 @@ function Night() {
 /** Messages leave the phone one by one. The last goes to a person. */
 function Answer() {
   const { from, to } = after.answer;
-  const { nodes } = useGLTF('/film/parts.glb');
   const tall = useTall();
   const refs = useRef<(Group | null)[]>([]);
-  const person = useRef<Mesh>(null);
+  const person = useRef<Group>(null);
   const maps = useMemo(() => CHAT.map((m) => messageCard(m.who, m.text)), []);
   useEffect(() => () => maps.forEach((m) => m.dispose()), [maps]);
   useFrame(({ clock }) => {
@@ -224,12 +223,13 @@ function Answer() {
     if (person.current) {
       const p = during(0.6, 0.76, q);
       person.current.visible = p > 0.01 && leave < 0.99;
+      // stands at the corner of the message that was handed over
       person.current.position.set(
-        tall ? 1.05 : 1.34,
-        mix(-1.4, tall ? 1.0 : 1.42, p) +
-          Math.sin(during(0.9, 0.98, q) * Math.PI) * 0.16 -
-          leave * 2,
-        4.9,
+        tall ? 1.02 : 1.1,
+        mix(-1.4, tall ? 1.04 : 1.34, p) +
+          Math.sin(during(0.9, 0.98, q) * Math.PI) * 0.1 +
+          leave * 3,
+        6.05,
       );
     }
   });
@@ -252,13 +252,9 @@ function Answer() {
           </group>
         </group>
       ))}
-      <mesh
-        ref={person}
-        geometry={(nodes.pawn as Mesh).geometry}
-        material={paint.white}
-        scale={0.62}
-        visible={false}
-      />
+      <group ref={person} scale={tall ? 0.33 : 0.42} visible={false}>
+        <Person turn={-0.5} />
+      </group>
     </>
   );
 }

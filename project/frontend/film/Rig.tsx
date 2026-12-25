@@ -196,7 +196,11 @@ export function Rig({ still, theme }: { still: boolean; theme: ThemeName }) {
         n,
       );
       v.set(w.target.x, w.target.y, w.target.z);
-      const free = w.position.y < 30 || w.position.z < -100 ? away : 1;
+      // room for the text, taken gradually on the way down from the tunnel
+      const free =
+        w.position.z < -100
+          ? away
+          : mix(away, 1, smooth((w.position.y - 10) / 23));
       camera.position.set(
         mix(v.x, w.position.x, free) + look.current.x * 0.7,
         mix(v.y, w.position.y, free) +

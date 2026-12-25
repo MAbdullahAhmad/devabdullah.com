@@ -92,10 +92,10 @@ export default function Work() {
         <section className="wrap sec">
           <div className="glass grid gap-10 p-7 md:p-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
             <div>
-              <h2 className="text-[clamp(2rem,3.6vw,3.4rem)]">At IrvineTek</h2>
+              <h2 className="text-[clamp(2rem,3.6vw,3.4rem)]">On Upwork</h2>
               <p className="quiet mt-5 max-w-[34ch]">
-                Work I led as an employee from 2021 to 2023. The screens belong
-                to their owners, so here are the facts without the pictures.
+                Work I led for clients from 2021 to 2023. The screens belong to
+                their owners, so here are the facts without the pictures.
               </p>
             </div>
             <dl className="grid">

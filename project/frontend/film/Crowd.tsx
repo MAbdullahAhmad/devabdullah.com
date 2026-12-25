@@ -4,16 +4,15 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import {
   Color,
-  ConeGeometry,
   InstancedBufferAttribute,
   Matrix4,
   MeshStandardMaterial,
-  SphereGeometry,
+  Vector3,
   type InstancedMesh,
 } from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { during, rand } from './motion';
 import { look, mix } from './palette';
+import { simpleFigure } from './Person';
 import { SITE } from './scenes';
 import { film } from './store';
 
@@ -24,7 +23,10 @@ const state = {
   uClose: { value: 0 },
   uClock: { value: 0 },
 };
-const material = new MeshStandardMaterial({ roughness: 0.42 });
+const material = new MeshStandardMaterial({
+  roughness: 0.22,
+  vertexColors: true,
+});
 material.onBeforeCompile = (s) => {
   Object.assign(s.uniforms, state);
   s.vertexShader = s.vertexShader
@@ -53,11 +55,7 @@ material.onBeforeCompile = (s) => {
 export function Crowd({ people }: { people: number }) {
   const ref = useRef<InstancedMesh>(null);
   const { geometry, matrices, colors } = useMemo(() => {
-    const body = new ConeGeometry(0.36, 1.15, 10, 1);
-    body.translate(0, 0.575, 0);
-    const head = new SphereGeometry(0.25, 10, 8);
-    head.translate(0, 1.2, 0);
-    const g = mergeGeometries([body, head])!;
+    const g = simpleFigure().scale(1.12, 1.24, 1.12);
     const next = rand(4242);
     const who = new Float32Array(people * 3);
     const list: Matrix4[] = [];
@@ -79,10 +77,13 @@ export function Crowd({ people }: { people: number }) {
       const j = few ? 0 : 0.5;
       list.push(
         new Matrix4()
-          .makeScale(
-            few ? 1.35 : 0.86,
-            few ? 1.35 : 0.78 + next() * 0.3,
-            few ? 1.35 : 0.86,
+          .makeRotationY((few ? -Math.cos(a) * 0.5 : next() - 0.5) * 0.9)
+          .scale(
+            new Vector3(
+              few ? 1.35 : 0.86,
+              few ? 1.35 : 0.78 + next() * 0.3,
+              few ? 1.35 : 0.86,
+            ),
           )
           .setPosition(
             Math.cos(a) * r + (next() - 0.5) * j,
