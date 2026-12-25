@@ -215,7 +215,7 @@ export function Route() {
               go('sign', blocked, 'root');
             }
           }}
-          style={{ width: 22, height: 22, accentColor: '#1fd18b' }}
+          style={{ width: 22, height: 22, accentColor: '#9db1ff' }}
         />
         Ask as someone without access to security pages
       </label>

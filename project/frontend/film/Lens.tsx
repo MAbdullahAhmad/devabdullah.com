@@ -16,6 +16,7 @@ import {
   KernelSize,
   ToneMappingMode,
   type DepthOfFieldEffect,
+  type GodRaysEffect,
 } from 'postprocessing';
 import { useMemo, useRef, type RefObject } from 'react';
 import {
@@ -159,6 +160,7 @@ export function Lens({
   const lens = useMemo(() => new LensEffect(), []);
   const lensRef = useRef<LensEffect>(null);
   const focus = useRef<DepthOfFieldEffect>(null);
+  const rays = useRef<GodRaysEffect>(null);
   const at = useMemo(() => new Vector3(HERO_X, 2.4, HERO_Z), []);
   const camera = useThree((s) => s.camera);
   const ahead = useMemo(() => new Vector3(), []);
@@ -195,7 +197,16 @@ export function Lens({
         cam.projectionMatrixInverse,
       );
     }
-    if (focus.current) {
+    // the hall's window is not part of the world inside the display
+    if (rays.current)
+      rays.current.blendMode.opacity.value =
+        insideTrack.value.cover > 0.999 ? 0 : 1;
+    if (focus.current && film.focus) {
+      const m = focus.current.cocMaterial;
+      m.focusDistance = film.focus;
+      m.focusRange = film.range;
+      focus.current.bokehScale = 2.2;
+    } else if (focus.current) {
       // Keep him sharp in the hero, then the whole desk.
       const f = heroTrack.value.framing;
       at.set(HERO_X * f, 2.2, HERO_Z * f - 1.1 * (1 - f));
@@ -231,6 +242,7 @@ export function Lens({
       <>
         {rich && theme === 'dark' && sky.current && (
           <GodRays
+            ref={rays}
             sun={sky.current}
             samples={48}
             density={0.94}

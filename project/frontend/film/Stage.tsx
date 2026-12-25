@@ -20,15 +20,17 @@ import {
   type Texture,
 } from 'three';
 import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js';
+import { After } from './After';
 import { BakeLoader, bakes } from './bakes';
 import { Devices } from './Devices';
 import { Hero } from './Hero';
 import { Lens } from './Lens';
 import { look, mix, type ThemeName } from './palette';
 import { Rig } from './Rig';
-import { film, useLoading } from './store';
+import { placeOf, useLoading } from './store';
 import { Air, World } from './World';
 import { Inside, outside } from './Inside';
+import { flying } from './Land';
 import { Projects } from './Projects';
 
 /** Screenshot builds draw frames by hand, one at a time. */
@@ -39,13 +41,9 @@ function Shoot() {
   useEffect(() => {
     let t = 1;
     let n = 0;
-    const shot = (q: number) => {
-      const el = document.querySelector<HTMLElement>('[data-film]')!;
-      scrollTo({
-        top: q * (el.offsetHeight - innerHeight),
-        behavior: 'instant',
-      });
-      film.progress = q;
+    const shot = (second: number) => {
+      scrollTo({ top: placeOf(second), behavior: 'instant' });
+      dispatchEvent(new Event('scroll'));
       for (let i = 0; i < 5; i++) advance((t += 1.1));
     };
     const id = setInterval(() => {
@@ -121,21 +119,25 @@ function Light({ theme }: { theme: ThemeName }) {
   ]);
   const key = useRef<DirectionalLight>(null);
   const cool = useRef<DirectionalLight>(null);
-  const green = useRef<DirectionalLight>(null);
+  const rim = useRef<DirectionalLight>(null);
   useFrame(({ scene }) => {
     const d = look.day;
     scene.environment = (d > 0.4 ? day : night) as Texture;
-    scene.environmentIntensity = look.env;
+    scene.environmentIntensity = flying() ? mix(1.3, 0.5, d) : look.env;
     scene.environmentRotation.set(0, bakes.turn, 0);
-    if (key.current) key.current.intensity = look.key;
-    if (cool.current) cool.current.intensity = mix(2.4, 1, d);
-    if (green.current) green.current.intensity = mix(1.5, 0.4, d);
+    // the world inside has its own sun; these only fill its shadows
+    const inside = flying();
+    if (key.current) key.current.intensity = inside ? look.fill : look.key;
+    if (cool.current)
+      cool.current.intensity = inside ? look.fill : mix(2.4, 1, d);
+    if (rim.current)
+      rim.current.intensity = inside ? look.fill : mix(1.5, 0.4, d);
   });
   return (
     <>
-      <directionalLight ref={key} position={[-9, 17, 10]} color="#e6f1ff" />
-      <directionalLight ref={cool} position={[12, 7, -16]} color="#a5ccff" />
-      <directionalLight ref={green} position={[-16, 5, -8]} color="#5fe6b0" />
+      <directionalLight ref={key} position={[-9, 17, 10]} color="#eef0ff" />
+      <directionalLight ref={cool} position={[12, 7, -16]} color="#aab8ff" />
+      <directionalLight ref={rim} position={[-16, 5, -8]} color="#7d8cff" />
     </>
   );
 }
@@ -181,6 +183,7 @@ export default function Stage({
     <div ref={root} className="absolute inset-0" aria-hidden="true">
       <Canvas
         flat
+        shadows="percentage"
         dpr={phone ? [1, 1.4] : level === 2 ? [1, 1.75] : 1}
         frameloop={visible && !TEST ? 'always' : 'never'}
         gl={{
@@ -188,7 +191,7 @@ export default function Stage({
           powerPreference: 'high-performance',
           toneMapping: NoToneMapping,
         }}
-        camera={{ fov: 28, near: 0.4, far: 160, position: [4, 2, 5] }}
+        camera={{ fov: 28, near: 0.4, far: 460, position: [4, 2, 5] }}
         onCreated={({ gl }) => {
           gl.domElement.addEventListener('webglcontextlost', (e) => {
             // Leaving the page also closes the scene; that isn't a failure.
@@ -209,6 +212,7 @@ export default function Stage({
             <Outside>
               <World theme={theme} phone={phone} sky={sky} />
               <Devices theme={theme} still={still} />
+              {!still && <After />}
               <Hero still={still} rich={rich} />
             </Outside>
             <Air still={still} phone={phone} />

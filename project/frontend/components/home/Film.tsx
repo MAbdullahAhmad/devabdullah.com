@@ -9,19 +9,20 @@ import portrait from '@/assets/portrait.webp';
 import { Button } from '@/components/ui/button';
 import { projects } from '@/content/work';
 import {
+  after,
+  broke,
   built,
+  crowd,
   hurry,
   looks,
   LOOKS_END,
+  stops,
   sunk,
-  tunnel,
-  work,
-  WORK_AT,
-  WORK_EACH,
 } from '@/film/scenes';
-import { film, useLoading } from '@/film/store';
+import { film, REST, useLoading } from '@/film/store';
 import { cn } from '@/lib/cn';
 import { useMedia, useMounted } from '@/lib/media';
+import { Chapters } from './Chapters';
 
 const Stage = dynamic(() => import('@/film/Stage'), { ssr: false });
 
@@ -87,25 +88,47 @@ function Note({
       from={from}
       to={to}
       className={cn(
-        'inset-x-[var(--pad)] top-[96px] md:inset-x-auto md:top-1/2 md:w-[min(23rem,30vw)] md:-translate-y-1/2',
+        'film-note inset-x-[var(--pad)] top-[96px] md:inset-x-auto md:top-1/2 md:w-[min(24rem,31vw)] md:[transform:translateY(-50%)]',
         side === 'left' ? 'md:left-[var(--pad)]' : 'md:right-[var(--pad)]',
       )}
     >
-      <h2 className="text-[clamp(1.75rem,3.1vw,3rem)]">{title}</h2>
-      <div className="text-ink/85 mt-3 md:mt-4 md:text-[1.06rem]">
-        {children}
+      <div className="glass p-5 md:p-8">
+        <h2 className="text-[clamp(1.7rem,2.7vw,2.7rem)]">{title}</h2>
+        <div className="text-ink/90 mt-3 max-md:text-[.95rem] md:mt-4">
+          {children}
+        </div>
       </div>
     </During>
   );
 }
 
 const More = ({ href, children }: { href: string; children: ReactNode }) => (
-  <Link
-    href={href}
-    className="mt-3 inline-block font-[580] underline underline-offset-4 hover:text-accent-ink"
+  <Button asChild kind="main" className="mt-4 min-h-11 px-5 md:mt-6">
+    <Link href={href}>{children}</Link>
+  </Button>
+);
+
+/** A few words on their own in the middle of the picture. */
+const Alone = ({
+  from,
+  to,
+  className,
+  children,
+}: {
+  from: number;
+  to: number;
+  className?: string;
+  children: ReactNode;
+}) => (
+  <During
+    from={from}
+    to={to}
+    className={cn('inset-x-[var(--pad)] text-center', className)}
   >
-    {children}
-  </Link>
+    <h2 className="mx-auto max-w-[14ch] text-[clamp(2.7rem,7.2vw,7.4rem)] leading-[.98]">
+      {children}
+    </h2>
+  </During>
 );
 
 const Go = ({
@@ -131,13 +154,16 @@ const Go = ({
  *  browsers that can't draw the film. */
 function Told() {
   const parts = [
-    ...work.map((w) => ({ title: w.title, text: w.text })),
+    ...stops,
     {
       title: 'Every product gets its own look',
       text: 'EigenDots, KidGround, A2 Properties and 1016 look nothing alike, because the people using them are nothing alike.',
     },
-    { title: tunnel.map((l) => l.join(' ')).join(' '), text: hurry.text },
-    ...built.map((b) => ({ title: b.title, text: b.text })),
+    { title: crowd.map((c) => c.text).join(' '), text: hurry.text },
+    ...built,
+    after.night,
+    after.answer,
+    after.world,
   ];
   return (
     <div className="wrap py-[var(--gap)]">
@@ -170,9 +196,11 @@ function Told() {
   );
 }
 
-/** The opening film. Scrolling moves it, forward and back. */
-export function Film() {
+/** The home page's film. Scrolling moves it, forward and back. The plain
+ *  sections (`children`) pass over its last picture. */
+export function Film({ children }: { children: ReactNode }) {
   const root = useRef<HTMLElement>(null);
+  const track = useRef<HTMLDivElement>(null);
   const { resolvedTheme } = useTheme();
   const still = useMedia('(prefers-reduced-motion: reduce)');
   const mounted = useMounted();
@@ -186,14 +214,17 @@ export function Film() {
 
   const plain = still || failed;
   useEffect(() => {
-    const el = root.current;
+    const el = track.current;
     if (!el) return;
     const update = () => {
       const { top, height } = el.getBoundingClientRect();
-      film.progress = plain
+      const run = height - innerHeight;
+      const over = Math.min(1, Math.max(0, (-top - run) / innerHeight));
+      // the last seconds play while the first plain section comes in
+      film.second = plain
         ? 0
-        : Math.min(1, Math.max(0, -top / (height - innerHeight)));
-      setPlaying(film.progress > 0.004);
+        : Math.min(1, Math.max(0, -top / run)) * REST + over * 2;
+      setPlaying(film.second > 0.3);
       // Without the film, the menu follows the dark hero by itself.
       if (plain)
         document.documentElement.toggleAttribute(
@@ -212,184 +243,245 @@ export function Film() {
   }, [plain]);
 
   const drawn = ready && !failed;
+  const { night, answer, showroom, world, tools } = after;
   return (
-    <>
-      <section
-        ref={root}
-        data-film
-        className={cn(
-          'relative',
-          plain ? 'h-svh' : 'h-[1500svh] md:h-[1900svh]',
+    <section ref={root} data-film className="relative z-1">
+      <div className="sticky top-0 h-svh min-h-[560px] overflow-hidden bg-bg">
+        {mounted && !failed && (
+          <Stage
+            theme={resolvedTheme === 'light' ? 'light' : 'dark'}
+            still={still}
+          />
         )}
-      >
-        <div className="sticky top-0 h-svh min-h-[560px] overflow-hidden">
-          {mounted && !failed && (
-            <Stage
-              theme={resolvedTheme === 'light' ? 'light' : 'dark'}
-              still={still}
-            />
-          )}
 
-          <div className="night absolute inset-0" inert={playing}>
-            {failed && (
-              <div className="absolute inset-0 bg-bg">
-                <Image
-                  src={portrait}
-                  alt=""
-                  priority
-                  sizes="(max-width: 760px) 90vw, 50vw"
-                  className="absolute right-0 bottom-0 h-[62%] w-auto object-contain md:right-[4vw] md:h-[86%]"
-                />
-              </div>
+        <div className="night absolute inset-0" inert={playing}>
+          {failed && (
+            <div className="absolute inset-0 bg-bg">
+              <Image
+                src={portrait}
+                alt=""
+                priority
+                sizes="(max-width: 760px) 90vw, 50vw"
+                className="absolute right-0 bottom-0 h-[62%] w-auto object-contain md:right-[4vw] md:h-[86%]"
+              />
+            </div>
+          )}
+          {/* The 3D scene draws the same words; this copy is for readers and
+              for browsers that can't draw it. */}
+          <h1
+            className={cn(
+              'pointer-events-none absolute top-[14svh] left-[var(--pad)] max-w-[8ch] md:top-[24svh]',
+              drawn && 'opacity-0',
             )}
-            {/* The 3D scene draws the same words; this copy is for readers and
-                for browsers that can't draw it. */}
-            <h1
-              className={cn(
-                'pointer-events-none absolute top-[14svh] left-[var(--pad)] max-w-[8ch] md:top-[24svh]',
-                drawn && 'opacity-0',
-              )}
-            >
-              The demo is the easy part.
-            </h1>
-            <div
-              className={cn(
-                'absolute inset-x-0 bottom-0 px-[var(--pad)] pb-[max(28px,5svh)] transition-[opacity,translate] duration-500',
-                playing && '-translate-y-6 opacity-0',
-              )}
-            >
-              <div className="hero-card max-w-[26.5rem] md:max-w-[min(26.5rem,34vw)]">
-                <p className="lead font-[560]">
-                  I build software that keeps working.
-                </p>
-                <p className="text-ink/85 mt-2 max-md:text-[.95rem]">
-                  I’m Abdullah Ahmad, a senior AI and full-stack engineer in
-                  Lahore.{' '}
-                  <span className="max-md:hidden [@media(max-height:680px)]:hidden">
-                    I design it, write it and look after it once people depend
-                    on it.
-                  </span>
-                </p>
-                <div className="row mt-5">
-                  <Button asChild kind="main" className="max-md:min-h-11">
-                    <Link href="/work">See projects</Link>
-                  </Button>
-                  <Button asChild className="max-md:min-h-11">
-                    <Link href="/contact">Contact me</Link>
-                  </Button>
-                </div>
+          >
+            The demo is the easy part.
+          </h1>
+          <div
+            className={cn(
+              'absolute inset-x-0 bottom-0 px-[var(--pad)] pb-[max(28px,5svh)] transition-[opacity,translate] duration-500',
+              playing && '-translate-y-6 opacity-0',
+            )}
+          >
+            <div className="hero-card max-w-[26.5rem] md:max-w-[min(26.5rem,34vw)]">
+              <p className="lead font-[560]">
+                I build software that keeps working.
+              </p>
+              <p className="text-ink/85 mt-2 max-md:text-[.95rem]">
+                I’m Abdullah Ahmad, a senior AI and full-stack engineer in
+                Lahore.{' '}
+                <span className="max-md:hidden [@media(max-height:680px)]:hidden">
+                  I design it, write it and look after it once people depend on
+                  it.
+                </span>
+              </p>
+              <div className="row mt-5">
+                <Button asChild kind="main" className="max-md:min-h-11">
+                  <Link href="/work">See projects</Link>
+                </Button>
+                <Button asChild className="max-md:min-h-11">
+                  <Link href="/contact">Contact me</Link>
+                </Button>
               </div>
             </div>
           </div>
+        </div>
 
-          {!plain && (
-            <>
-              <During from={4.9} to={7.2} className="inset-0">
-                {LABELS.map(({ spot, href, text }) => (
-                  <Link
-                    key={spot}
-                    href={href}
-                    data-spot={spot}
-                    className="glass glass-solid absolute top-0 left-0 hidden rounded-full px-4 py-2 text-[.88rem] font-[580] whitespace-nowrap hover:text-accent-ink md:block"
-                  >
-                    {text}
-                  </Link>
-                ))}
-                <div className="glass absolute inset-x-[var(--pad)] top-[96px] max-w-[21rem] rounded-[28px] p-6 md:right-auto md:p-7">
-                  <h2 className="text-[clamp(1.8rem,2.7vw,2.6rem)]">
-                    This is my desk.
-                  </h2>
-                  <p className="text-ink/85 mt-3 md:max-[1200px]:hidden">
-                    Everything on these screens is a product I worked on, shown
-                    with sample data.
-                    <span className="max-md:hidden"> Pick one to open it.</span>
-                  </p>
-                </div>
-              </During>
-
-              {work.map((w, i) => (
-                <Note
-                  key={w.title}
-                  from={WORK_AT + i * WORK_EACH - 0.15}
-                  to={WORK_AT + i * WORK_EACH + 1.3}
-                  side={i % 2 ? 'right' : 'left'}
-                  title={w.title}
+        {!plain && (
+          <>
+            <During from={4.9} to={7.2} className="inset-0">
+              {LABELS.map(({ spot, href, text }) => (
+                <Link
+                  key={spot}
+                  href={href}
+                  data-spot={spot}
+                  className="glass glass-solid absolute top-0 left-0 hidden rounded-full px-4 py-2 text-[.88rem] font-[580] whitespace-nowrap hover:text-accent-ink md:block"
                 >
-                  <p>{w.text}</p>
-                  <More href={w.link[1]}>See {w.link[0]}</More>
-                </Note>
+                  {text}
+                </Link>
               ))}
+              <div className="glass absolute inset-x-[var(--pad)] top-[96px] max-w-[21rem] rounded-[28px] p-6 md:right-auto md:p-7">
+                <h2 className="text-[clamp(1.8rem,2.7vw,2.6rem)]">
+                  This is my desk.
+                </h2>
+                <p className="text-ink/85 mt-3 md:max-[1200px]:hidden">
+                  Everything on these screens is a product I worked on, shown
+                  with sample data.
+                  <span className="max-md:hidden"> Pick one to open it.</span>
+                </p>
+              </div>
+            </During>
 
+            <Alone from={12.9} to={15.2} className="top-[13svh] md:top-[15svh]">
+              The whole route, from above.
+            </Alone>
+
+            {stops.map((s) => (
               <Note
-                from={looks[0].at - 0.2}
-                to={LOOKS_END}
-                title="Every product gets its own look."
+                key={s.id}
+                from={s.from}
+                to={s.to}
+                side={s.x > 0 ? 'left' : 'right'}
+                title={s.title}
               >
-                <div className="grid">
-                  {looks.map((l, i) => (
-                    <div
-                      key={l.name}
-                      data-from={l.at}
-                      data-to={looks[i + 1]?.at ?? LOOKS_END}
-                      data-fade={0.16}
-                      className="[grid-area:1/1]"
-                      style={{ opacity: 0, visibility: 'hidden' }}
-                    >
-                      <p className="text-ink font-[620]">{l.name}</p>
-                      <p>{l.text}</p>
-                    </div>
-                  ))}
-                </div>
+                <p>{s.text}</p>
+                <More href={s.link[1]}>See {s.link[0]}</More>
               </Note>
+            ))}
 
-              <p className="sr">{tunnel.map((l) => l.join(' ')).join(' ')}</p>
-
-              <Note from={hurry.from} to={hurry.to} title={hurry.title}>
-                <p>{hurry.text}</p>
-                <p className="small quiet mt-3">A simulation.</p>
-              </Note>
-              {built.map((b) => (
-                <Note key={b.title} from={b.from} to={b.to} title={b.title}>
-                  <p>{b.text}</p>
-                </Note>
-              ))}
-
-              <div
-                data-projects
-                className="absolute inset-0"
-                style={{ visibility: 'hidden' }}
-              >
-                <div data-title className="absolute top-0 left-0">
-                  <h2 className="-translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[clamp(2.6rem,5.4vw,5.2rem)] text-white">
-                    Selected projects
-                  </h2>
-                </div>
-                {shown.map((p, i) => (
+            <Note
+              from={looks[0].at - 0.2}
+              to={LOOKS_END}
+              title="Every product gets its own look."
+            >
+              <div className="grid">
+                {looks.map((l, i) => (
                   <div
-                    key={p.name}
-                    data-project={i}
-                    className="absolute top-0 left-0 text-white"
+                    key={l.name}
+                    data-from={l.at}
+                    data-to={looks[i + 1]?.at ?? LOOKS_END}
+                    data-fade={0.16}
+                    className="[grid-area:1/1]"
+                    style={{ opacity: 0, visibility: 'hidden' }}
                   >
-                    <Go p={p} className="group block pt-[var(--pic)]">
-                      <span className="flex items-baseline justify-between gap-4 pt-3 [text-shadow:0_1px_14px_rgb(0_20_40/.6)]">
-                        <span>
-                          <span className="block text-[1.12rem] leading-tight font-[600] group-hover:underline">
-                            {p.name}
-                          </span>
-                          <span className="mt-1 block text-[.92rem] leading-snug text-white/85 max-md:hidden">
-                            {p.line}
-                          </span>
-                        </span>
-                      </span>
-                    </Go>
+                    <p className="text-ink font-[620]">{l.name}</p>
+                    <p>{l.text}</p>
                   </div>
                 ))}
               </div>
-            </>
-          )}
+            </Note>
+
+            {crowd.map((c) => (
+              <Alone
+                key={c.text}
+                from={c.from}
+                to={c.to}
+                className="top-[13svh] md:top-[14svh]"
+              >
+                {c.text}
+              </Alone>
+            ))}
+
+            <Note from={hurry.from} to={hurry.to} title={hurry.title}>
+              <p>{hurry.text}</p>
+              <p className="small mt-3 opacity-75">A simulation.</p>
+            </Note>
+            <Alone
+              from={broke.from}
+              to={broke.to}
+              className="top-1/2 [transform:translateY(-50%)]"
+            >
+              {broke.text}
+            </Alone>
+            {built.map((b) => (
+              <Note key={b.title} from={b.from} to={b.to} title={b.title}>
+                <p>{b.text}</p>
+              </Note>
+            ))}
+
+            <div
+              data-projects
+              className="absolute inset-0"
+              style={{ visibility: 'hidden' }}
+            >
+              <div data-title className="absolute top-0 left-0">
+                <h2 className="-translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[clamp(2.6rem,5.4vw,5.2rem)] text-white">
+                  Selected projects
+                </h2>
+              </div>
+              {shown.map((p, i) => (
+                <div
+                  key={p.name}
+                  data-project={i}
+                  className="absolute top-0 left-0 text-white"
+                >
+                  <Go p={p} className="group block pt-[var(--pic)]">
+                    <span className="flex items-baseline justify-between gap-4 pt-3 [text-shadow:0_1px_14px_rgb(0_10_50/.6)]">
+                      <span>
+                        <span className="block text-[1.12rem] leading-tight font-[600] group-hover:underline">
+                          {p.name}
+                        </span>
+                        <span className="mt-1 block text-[.92rem] leading-snug text-white/85 max-md:hidden">
+                          {p.line}
+                        </span>
+                      </span>
+                    </span>
+                  </Go>
+                </div>
+              ))}
+            </div>
+
+            <div className="night">
+              <Note from={night.from} to={night.to} title={night.title}>
+                <p>{night.text}</p>
+                <p className="small mt-3 opacity-75">A simulation.</p>
+              </Note>
+            </div>
+            <Note from={answer.from} to={answer.to} title={answer.title}>
+              <p>{answer.text}</p>
+              <p className="small mt-3 opacity-75">
+                A simulation with made-up messages.
+              </p>
+            </Note>
+            <Note
+              from={showroom.from}
+              to={showroom.to}
+              side="right"
+              title={showroom.title}
+            >
+              <p>{showroom.text}</p>
+              <More href={showroom.link[1]}>See {showroom.link[0]}</More>
+            </Note>
+            <Note from={world.from} to={world.to} title={world.title}>
+              <p>{world.text}</p>
+            </Note>
+            <Note from={tools.from} to={tools.to} title={tools.title}>
+              <p>{tools.text}</p>
+              <More href={tools.link[1]}>Open {tools.link[0]}</More>
+            </Note>
+          </>
+        )}
+      </div>
+
+      {/* The length of the film. The picture above stays pinned over it. */}
+      <div
+        ref={track}
+        data-track
+        className={cn(
+          'pointer-events-none',
+          plain
+            ? '-mt-[100svh] h-svh'
+            : '-mt-[100svh] h-[2300svh] md:h-[2900svh]',
+        )}
+      />
+      {plain && mounted && (
+        <div className="relative bg-bg">
+          <Told />
         </div>
-      </section>
-      {plain && mounted && <Told />}
-    </>
+      )}
+      <div data-calm className="calm relative">
+        {children}
+      </div>
+      {!plain && <Chapters />}
+    </section>
   );
 }

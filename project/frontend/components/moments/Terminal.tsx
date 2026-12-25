@@ -84,7 +84,7 @@ export function Terminal() {
   return (
     <div>
       <div className="term deep">
-        <p className="small" style={{ color: '#a9bdd3' }}>
+        <p className="small" style={{ color: '#abb1dd' }}>
           Shared folder: ~/projects/shop
         </p>
         <div

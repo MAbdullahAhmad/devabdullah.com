@@ -2,11 +2,11 @@ import type { StaticImageData } from 'next/image';
 import advisory from '@/assets/advisory.webp';
 import brand from '@/assets/s-brand.webp';
 import builder from '@/assets/car-builder.webp';
-import carrierscout from '@/assets/carrierscout.webp';
+import carrierscout from '@/assets/p-leadshub.webp';
 import central from '@/assets/eigencentral.webp';
 import campaigns from '@/assets/eigencampaigns.webp';
 import decor from '@/assets/decor.webp';
-import dots from '@/assets/eigendots.webp';
+import dots from '@/assets/p-eigendots.webp';
 import freight from '@/assets/freight-site.webp';
 import gulf from '@/assets/gulf-property.webp';
 import iq from '@/assets/iq.webp';
@@ -14,7 +14,7 @@ import mapGuide from '@/assets/map-guide.webp';
 import pipe from '@/assets/eigenpipe.webp';
 import ranking from '@/assets/ranking.webp';
 import road from '@/assets/road-photo.webp';
-import room from '@/assets/s-room.webp';
+import enta from '@/assets/p-enta.webp';
 import vimo from '@/assets/vimo.webp';
 import vin from '@/assets/s-vin.webp';
 import visualizer from '@/assets/car-visualizer.webp';
@@ -66,7 +66,7 @@ export const projects: Project[] = [
     name: 'HTask / EntaAI',
     line: 'Checks guests in, takes the order, and looks at the room first.',
     fields: ['Hospitality', 'AI agents'],
-    img: room,
+    img: enta,
     slug: 'htask',
     note: 'Sample data',
   },

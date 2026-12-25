@@ -127,7 +127,7 @@ export function Header() {
               </Button>
             </Dialog.Trigger>
             <Dialog.Portal>
-              <Dialog.Overlay className="fixed inset-0 z-[60] bg-[#020813]/45" />
+              <Dialog.Overlay className="fixed inset-0 z-[60] bg-[#04051c]/45" />
               <Dialog.Content
                 aria-describedby={undefined}
                 className="glass glass-solid fixed inset-x-3 top-3 z-[61] max-h-[calc(100svh-24px)] animate-[pop_.2s_ease-out] overflow-y-auto rounded-[32px] p-6 text-ink"

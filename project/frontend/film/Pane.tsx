@@ -36,7 +36,7 @@ const fragment = /* glsl */ `
     float s = p.x * 0.8 + p.y * 0.55 + vFacing * 6.0;
     float band = smoothstep(0.1, 0.0, abs(fract(s * 0.55) - 0.42) - 0.09)
                + smoothstep(0.04, 0.0, abs(fract(s * 0.55) - 0.66) - 0.02);
-    vec3 tint = mix(vec3(0.5, 0.95, 0.85), vec3(0.72, 0.88, 1.0), light);
+    vec3 tint = mix(vec3(0.62, 0.66, 1.0), vec3(0.8, 0.85, 1.0), light);
     float a = uBody
             + edge * mix(0.12, 0.95, light * light)
             + soft * 0.12 * (0.4 + light)

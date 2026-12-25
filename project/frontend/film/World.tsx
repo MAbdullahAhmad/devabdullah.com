@@ -277,7 +277,8 @@ function Shards({ count, still }: { count: number; still: boolean }) {
         clearcoatRoughness: 0.02,
         iridescence: 1,
         iridescenceIOR: 1.6,
-        iridescenceThicknessRange: [180, 620],
+        iridescenceThicknessMinimum: 180,
+        iridescenceThicknessMaximum: 620,
       }),
     [],
   );

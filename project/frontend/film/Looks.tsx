@@ -1,6 +1,6 @@
 'use client';
 
-import { useFrame, useThree } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import {
   Color,
@@ -10,16 +10,22 @@ import {
   Euler,
   Vector3,
   type InstancedMesh,
+  type Mesh,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { rand } from './motion';
 import { look, mix, smooth } from './palette';
+import { LOOKS_AT } from './scenes';
+import { film } from './store';
 import { sceneTrack } from './timeline';
+import { paint } from './materials';
 
 type Spot = {
   p: [number, number, number];
   s: [number, number, number];
   c: string;
+  /** turn around the viewing axis */
+  r?: number;
 };
 
 /** Nine rings of dots around one centre. */
@@ -32,7 +38,7 @@ function rings(n: number): Spot[] {
       const a = (i / m) * Math.PI * 2 + r * 0.21;
       const rad = 0.16 + r * 0.135;
       const on = (i * 7 + r * 5) % 23 === 0;
-      const s = on ? 0.075 : 0.034 + 0.02 * (r / 9);
+      const s = on ? 0.1 : 0.052 + 0.03 * (r / 9);
       list.push({
         p: [
           Math.cos(a) * rad,
@@ -40,7 +46,7 @@ function rings(n: number): Spot[] {
           Math.sin(a * 3 + r) * 0.07 + (8 - r) * 0.045,
         ],
         s: [s, s, s],
-        c: on ? '#1fd18b' : ['#5aa9ff', '#2b7be0', '#9ccbff'][(i + r) % 3]!,
+        c: on ? '#ff6f9c' : ['#5a6cff', '#2437dc', '#aab4ff'][(i + r) % 3]!,
       });
     }
   }
@@ -106,94 +112,74 @@ function skyline(n: number): Spot[] {
   return list;
 }
 
-/** A low sports car, built from small carbon tiles. */
-function car(n: number): Spot[] {
-  const line: [number, number][] = [
-    [-1.72, 0.0],
-    [-1.68, 0.17],
-    [-1.3, 0.27],
-    [-0.72, 0.35],
-    [-0.12, 0.63],
-    [0.42, 0.66],
-    [1.0, 0.5],
-    [1.5, 0.47],
-    [1.72, 0.38],
-    [1.74, 0.05],
-  ];
-  const top = (x: number) => {
-    for (let i = 1; i < line.length; i++) {
-      const [a, b] = [line[i - 1]!, line[i]!];
-      if (x <= b[0]) return mix(a[1], b[1], (x - a[0]) / (b[0] - a[0] || 1));
-    }
-    return 0;
-  };
-  const wheels = [-1.08, 1.12];
+/** A forged wheel: dark carbon tiles around ten bright spokes. */
+function wheel(n: number): Spot[] {
   const list: Spot[] = [];
-  for (const wx of wheels)
+  const add = (
+    a: number,
+    r: number,
+    z: number,
+    s: [number, number, number],
+    c: string,
+  ) => {
+    if (list.length < n)
+      list.push({ p: [Math.cos(a) * r, Math.sin(a) * r, z], s, c, r: a });
+  };
+  const dark = ['#15161f', '#23252f', '#0d0e15'];
+  // rim, then ten split spokes, then the hub
+  for (let i = 0; i < 60; i++)
+    for (const z of [-0.2, 0, 0.2])
+      add(
+        (i / 60) * 6.2832,
+        1.0,
+        z,
+        [0.05, 0.098, 0.19],
+        i % 6 === 0 ? '#8d9aff' : '#dfe3ff',
+      );
+  for (let k = 0; k < 10; k++)
     for (const side of [-1, 1])
-      for (let i = 0; i < 26; i++) {
-        const spoke = i >= 16;
-        const a = spoke ? ((i - 16) / 5) * Math.PI * 2 : (i / 16) * Math.PI * 2;
-        const r = spoke ? (i % 2 ? 0.17 : 0.09) : 0.27;
-        list.push({
-          p: [wx + Math.cos(a) * r, 0.0 + Math.sin(a) * r, side * 0.68],
-          s: spoke ? [0.07, 0.07, 0.05] : [0.1, 0.1, 0.17],
-          c: spoke ? '#cdd6df' : '#0a0b0d',
-        });
+      for (let i = 0; i < 7; i++) {
+        const t = i / 6;
+        const r = 0.24 + t * 0.7;
+        add(
+          (k / 10) * 6.2832 + (side * (0.035 + 0.055 * t)) / (0.35 + t * 0.6),
+          r,
+          0.16 - 0.1 * t,
+          [0.135, 0.06, 0.09],
+          i === 6 ? '#8d9aff' : '#eceeff',
+        );
       }
-  const c = 0.105;
-  for (const pass of [0, 1])
-    for (let x = -1.7; x <= 1.72; x += c)
-      for (let y = 0; y < 0.7; y += c)
-        for (let z = -6; z <= 6; z++) {
-          const t = top(x);
-          if (y > t) continue;
-          const roof = y > 0.36;
-          const wide = roof ? 4 - Math.round((y - 0.36) * 4) : 6;
-          if (Math.abs(z) > wide) continue;
-          const skin = Math.abs(z) === wide || y + c > t;
-          if (skin !== (pass === 0)) continue;
-          if (
-            Math.abs(z) > 4 &&
-            wheels.some((w) => Math.hypot(x - w, y) < 0.34)
-          )
-            continue;
-          if (list.length >= n) return list;
-          const glass = roof && x > -0.62 && x < 0.75 && y + c <= t + 0.02;
-          const lamp =
-            (x < -1.6 || x > 1.62) && y > 0.05 && y < 0.3 && Math.abs(z) > 3;
-          list.push({
-            p: [x, y, z * 0.112],
-            s: [c * 0.92, c * 0.92, 0.104],
-            c: lamp
-              ? x < 0
-                ? '#e8f6ff'
-                : '#ff3b45'
-              : glass
-                ? '#0c2036'
-                : (Math.round(x / c) + z) % 2
-                  ? '#23272d'
-                  : '#343a42',
-          });
-        }
+  for (let i = 0; i < 16; i++)
+    add((i / 16) * 6.2832, 0.17, 0.2, [0.07, 0.066, 0.12], '#b9c1ff');
+  add(0, 0, 0.24, [0.17, 0.17, 0.08], '#ff5f92');
+  // the tyre: three rows of tiles, each row shifted by half a tile
+  for (let row = 0; row < 3; row++)
+    for (let i = 0; i < 70; i++)
+      for (const z of [-0.24, 0, 0.24])
+        add(
+          ((i + (row % 2) / 2) / 70) * 6.2832,
+          1.1 + row * 0.095,
+          z * (1 - row * 0.06),
+          [0.09, 0.104 + row * 0.008, 0.225],
+          dark[(i + row + (z > 0 ? 1 : 0)) % 3]!,
+        );
   return list;
 }
 
 /** One set of pieces that rebuilds itself into the look of four products. */
 export function Looks({ count }: { count: number }) {
   const ref = useRef<InstancedMesh>(null);
-  const size = useThree((s) => s.size);
-  const aspect = size.width / size.height;
-  const tall = aspect < 0.95;
-  const geometry = useMemo(() => new RoundedBoxGeometry(1, 1, 1, 3, 0.2), []);
+  const disc = useRef<Mesh>(null);
+  const geometry = useMemo(() => new RoundedBoxGeometry(1, 1, 1, 3, 0.26), []);
   const material = useMemo(
     () =>
       new MeshPhysicalMaterial({
-        roughness: 0.22,
-        metalness: 0.05,
+        roughness: 0.1,
+        metalness: 0.12,
         clearcoat: 1,
-        clearcoatRoughness: 0.08,
-        color: new Color(1.5, 1.5, 1.5),
+        clearcoatRoughness: 0.03,
+        iridescence: 0.35,
+        color: new Color(1.35, 1.35, 1.35),
       }),
     [],
   );
@@ -210,6 +196,7 @@ export function Looks({ count }: { count: number }) {
         p: new Vector3(...o.p),
         s: new Vector3(...o.s),
         c: new Color(o.c),
+        r: o.r ?? 0,
       }));
     };
     const cloud = Array.from({ length: count }, () => {
@@ -218,15 +205,17 @@ export function Looks({ count }: { count: number }) {
       return {
         p: new Vector3(Math.cos(a) * r, Math.sin(a) * r * 0.7, -6 + next() * 8),
         s: new Vector3().setScalar(0.03 + next() * 0.05),
-        c: new Color('#7fb8ff'),
+        c: new Color('#8d9aff'),
+        r: 0,
       };
     });
     const gone = cloud.map((o) => ({
       p: new Vector3(o.p.x * 1.2, o.p.y * 1.2, 7),
       s: o.s,
-      c: new Color('#7fb8ff'),
+      c: new Color('#8d9aff'),
+      r: 0,
     }));
-    const raw = [rings(count), blocks(count), skyline(count), car(count)].map(
+    const raw = [rings(count), blocks(count), skyline(count), wheel(count)].map(
       fill,
     );
     return {
@@ -256,9 +245,10 @@ export function Looks({ count }: { count: number }) {
     if (!mesh) return;
     const q = sceneTrack.value.looks;
     mesh.visible = q > 0.001 && q < 0.999;
+    if (disc.current) disc.current.visible = film.time < 35;
     if (!mesh.visible) return;
     // when each change starts, as a part of this scene
-    const at = [0.02, 0.29, 0.51, 0.73, 0.92];
+    const at = [0.0, 0.28, 0.485, 0.69, 0.93];
     const long = 0.13;
     let k = 0;
     while (k < at.length - 1 && q >= at[k + 1]!) k++;
@@ -276,7 +266,7 @@ export function Looks({ count }: { count: number }) {
       p.y += Math.sin(turn) * swing * (0.5 + r);
       p.z += Math.sin(turn * 2) * swing * 0.9;
       s.lerpVectors(A.s, B.s, t);
-      e.set(swing * turn * 0.7, swing * turn, swing * r * 3);
+      e.set(swing * turn * 0.7, swing * turn, swing * r * 3 + mix(A.r, B.r, t));
       m.compose(p, rot.setFromEuler(e), s);
       mesh.setMatrixAt(i, m);
       mesh.setColorAt(i, c.lerpColors(A.c, B.c, t));
@@ -285,19 +275,17 @@ export function Looks({ count }: { count: number }) {
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     const T = clock.elapsedTime;
     const face = k === 0 ? 0 : 1;
-    mesh.position.set(
-      tall ? 0 : aspect < 1.3 ? 0.6 : 0.95,
-      tall ? -0.5 : -0.02,
-      -5.7,
-    );
+    const fit = 3.5;
+    mesh.position.set(LOOKS_AT.x, 4.9, LOOKS_AT.z);
     mesh.rotation.set(
-      0.06 + 0.16 * smooth((q - 0.27) / 0.12),
-      -0.32 + q * 1.5 * face - 0.62 * face + Math.sin(T * 0.3) * 0.06,
-      0,
+      0.02 + 0.05 * smooth((q - 0.27) / 0.12),
+      -0.95 + q * 1.5 * face - 0.62 * face + Math.sin(T * 0.3) * 0.06,
+      // the wheel turns slowly
+      smooth((q - 0.7) / 0.14) * T * 0.16,
     );
     const small = 1 - 0.3 * smooth((q - 0.7) / 0.14);
-    mesh.scale.setScalar((tall ? 0.42 : aspect < 1.3 ? 0.6 : 0.82) * small);
-    mesh.position.y += 0.1 * smooth((q - 0.7) / 0.14);
+    mesh.scale.setScalar(fit * small);
+    mesh.position.y -= 1.2 * smooth((q - 0.7) / 0.14);
     (mesh.material as MeshPhysicalMaterial).envMapIntensity = mix(
       1.5,
       1,
@@ -305,11 +293,24 @@ export function Looks({ count }: { count: number }) {
     );
   });
   return (
-    <instancedMesh
-      ref={ref}
-      args={[geometry, material, count]}
-      frustumCulled={false}
-      visible={false}
-    />
+    <>
+      <mesh
+        ref={disc}
+        material={paint.navy}
+        position={[LOOKS_AT.x, 0.25, LOOKS_AT.z]}
+        castShadow
+        receiveShadow
+      >
+        <cylinderGeometry args={[7, 7.3, 0.5, 96]} />
+      </mesh>
+      <instancedMesh
+        ref={ref}
+        args={[geometry, material, count]}
+        frustumCulled={false}
+        castShadow
+        receiveShadow
+        visible={false}
+      />
+    </>
   );
 }

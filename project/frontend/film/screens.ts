@@ -38,8 +38,8 @@ function cover(
 function wallpaper(x: Pen, w: number, h: number, dark: boolean) {
   const g = x.createLinearGradient(0, 0, w, h);
   (dark
-    ? ['#020817', '#07275c', '#0c5f8f', '#0b8f6b']
-    : ['#b9dcf8', '#7fb9f0', '#9fe0dc', '#e8f7ef']
+    ? ['#05061c', '#10164f', '#1b2a9e', '#4257f2']
+    : ['#c9d0ff', '#8d9cff', '#aebcff', '#eef0ff']
   ).forEach((c, i) => g.addColorStop(i / 3, c));
   x.fillStyle = g;
   x.fillRect(0, 0, w, h);
@@ -48,9 +48,12 @@ function wallpaper(x: Pen, w: number, h: number, dark: boolean) {
     const y = h * (0.22 + k * 0.085);
     const f = x.createLinearGradient(0, y - h * 0.25, w, y + h * 0.35);
     const a = dark ? 0.16 : 0.3;
-    f.addColorStop(0, `rgba(${dark ? '40,130,255' : '255,255,255'},0)`);
-    f.addColorStop(0.45, `rgba(${dark ? '70,165,255' : '255,255,255'},${a})`);
-    f.addColorStop(1, `rgba(${dark ? '38,224,150' : '90,220,170'},${a * 0.8})`);
+    f.addColorStop(0, `rgba(${dark ? '60,80,255' : '255,255,255'},0)`);
+    f.addColorStop(0.45, `rgba(${dark ? '110,130,255' : '255,255,255'},${a})`);
+    f.addColorStop(
+      1,
+      `rgba(${dark ? '170,180,255' : '235,238,255'},${a * 0.8})`,
+    );
     x.fillStyle = f;
     x.beginPath();
     x.moveTo(0, y + h * 0.3);
@@ -156,15 +159,15 @@ export function displayScreen(shots: Texture[], dark: boolean) {
   x.roundRect(1280 - w / 2, 1318, w, 102, 28);
   x.fill();
   [
-    '#2b7be0',
-    '#1fd18b',
-    '#0b1f3a',
-    '#f3f8fb',
-    '#0b8f9e',
-    '#5d7cf0',
-    '#14305a',
-    '#8fe3c3',
-    '#b8d4ee',
+    '#2f43ea',
+    '#a5adff',
+    '#0a0c38',
+    '#f4f5ff',
+    '#1b2a9e',
+    '#6b7bff',
+    '#ff6f9c',
+    '#c9cfff',
+    '#3f55ff',
   ].forEach((f, i) => {
     const a = 1280 - w / 2 + 18 + i * (s + 14);
     const g = x.createLinearGradient(0, 1332, 0, 1332 + s);
@@ -215,11 +218,11 @@ export function codeScreen(dark: boolean) {
   x.beginPath();
   x.roundRect(70, 92, 1708, 1060, 22);
   x.clip();
-  x.fillStyle = '#071120';
+  x.fillStyle = '#080a26';
   x.fillRect(70, 92, 1708, 1060);
-  x.fillStyle = '#0c1a2e';
+  x.fillStyle = '#0d1036';
   x.fillRect(70, 92, 270, 1060);
-  x.fillStyle = '#101f36';
+  x.fillStyle = '#141850';
   x.fillRect(70, 92, 1708, 52);
   [0, 1, 2].forEach((k) => {
     x.fillStyle = '#8391a5';
@@ -236,18 +239,18 @@ export function codeScreen(dark: boolean) {
     'inbox.ts',
     'doors.ts',
   ].forEach((f, i) => {
-    x.fillStyle = i ? '#7b93b3' : '#eef6ff';
+    x.fillStyle = i ? '#8a91c4' : '#eef6ff';
     x.fillText(f, 104, 200 + i * 48);
   });
   x.font = '500 28px ui-monospace, Menlo, Consolas, monospace';
   const color: Record<string, string> = {
-    k: '#6787ae',
-    p: '#8cc4ff',
-    g: '#43eaa6',
-    '': '#d5e4f5',
+    k: '#6f78b8',
+    p: '#a5adff',
+    g: '#ff8fb2',
+    '': '#dfe2ff',
   };
   CODE.forEach(([kind, text], i) => {
-    x.fillStyle = '#3b5779';
+    x.fillStyle = '#454c8c';
     x.fillText(String(i + 1).padStart(2, ' '), 368, 204 + i * 51);
     x.fillStyle = color[kind!]!;
     x.fillText(text!, 436, 204 + i * 51);
@@ -269,6 +272,103 @@ export function appScreen(t: Texture, w: number, h: number, bar?: boolean) {
     x.fill();
   }
   return finish(c);
+}
+
+/** The phone at 3 am: only the time. */
+export function lockScreen(w: number, h: number) {
+  const [c, x] = canvas(w, h);
+  const g = x.createLinearGradient(0, 0, w * 0.4, h);
+  g.addColorStop(0, '#070921');
+  g.addColorStop(0.6, '#131a6e');
+  g.addColorStop(1, '#2a3bd6');
+  x.fillStyle = g;
+  x.fillRect(0, 0, w, h);
+  x.fillStyle = '#ffffff';
+  x.textAlign = 'center';
+  x.font = `500 ${w * 0.068}px ${SANS}`;
+  x.fillText('Tuesday', w / 2, h * 0.17);
+  x.font = `560 ${w * 0.35}px ${SANS}`;
+  x.fillText('3:00', w / 2, h * 0.31);
+  x.globalAlpha = 0.7;
+  x.font = `500 ${w * 0.06}px ${SANS}`;
+  x.fillText('No new alerts', w / 2, h * 0.86);
+  x.globalAlpha = 1;
+  x.fillRect(w * 0.33, h - 22, w * 0.34, 8);
+  return finish(c);
+}
+
+/** Lines of text broken to fit a width. */
+function wrap(x: Pen, text: string, w: number) {
+  const out: string[] = [];
+  let line = '';
+  for (const word of text.split(' ')) {
+    const next = line ? `${line} ${word}` : word;
+    if (x.measureText(next).width > w && line) {
+      out.push(line);
+      line = word;
+    } else line = next;
+  }
+  return [...out, line];
+}
+
+export const CHAT = [
+  { who: 'Customer', text: 'Can you move my booking to Friday?' },
+  { who: 'AI', text: 'Yes, Friday at 4 is free. I moved it for you.' },
+  { who: 'Customer', text: 'And a special price for twelve people?' },
+  { who: 'To a person', text: 'Sara from sales has the whole chat now.' },
+] as const;
+
+/** The same conversation on the phone. */
+export function chatScreen(w: number, h: number) {
+  const [c, x] = canvas(w, h);
+  x.fillStyle = '#eef0ff';
+  x.fillRect(0, 0, w, h);
+  x.fillStyle = '#ffffff';
+  x.fillRect(0, 0, w, h * 0.13);
+  x.fillStyle = '#0a0c38';
+  x.textAlign = 'center';
+  x.font = `640 ${w * 0.066}px ${SANS}`;
+  x.fillText('Assistant', w / 2, h * 0.092);
+  x.textAlign = 'left';
+  let y = h * 0.17;
+  CHAT.forEach((m) => {
+    const mine = m.who === 'Customer';
+    x.font = `480 ${w * 0.058}px ${SANS}`;
+    const lines = wrap(x, m.text, w * 0.6);
+    const bh = lines.length * w * 0.08 + w * 0.09;
+    const bx = mine ? w * 0.06 : w * 0.24;
+    x.fillStyle = mine ? '#ffffff' : m.who === 'AI' ? '#2f43ea' : '#ff5f92';
+    x.beginPath();
+    x.roundRect(bx, y, w * 0.7, bh, w * 0.055);
+    x.fill();
+    x.fillStyle = mine ? '#0a0c38' : '#ffffff';
+    lines.forEach((l, i) =>
+      x.fillText(l, bx + w * 0.05, y + w * 0.1 + i * w * 0.08),
+    );
+    y += bh + w * 0.05;
+  });
+  x.fillStyle = '#ffffff';
+  x.beginPath();
+  x.roundRect(w * 0.05, h * 0.9, w * 0.9, h * 0.055, h * 0.03);
+  x.fill();
+  return finish(c);
+}
+
+/** One message as a card that can leave the phone. */
+export function messageCard(who: string, text: string) {
+  const [c, x] = canvas(1000, 360);
+  const ai = who === 'AI';
+  const rose = who === 'To a person';
+  x.fillStyle = ai ? '#2438e0' : rose ? '#f2467e' : '#ffffff';
+  x.fillRect(0, 0, 1000, 360);
+  x.fillStyle = ai || rose ? '#ffffff' : '#0a0c38';
+  x.globalAlpha = 0.8;
+  x.font = `600 42px ${SANS}`;
+  x.fillText(who, 60, 92);
+  x.globalAlpha = 1;
+  x.font = `560 62px ${SANS}`;
+  wrap(x, text, 880).forEach((l, i) => x.fillText(l, 60, 186 + i * 78));
+  return finish(c, true);
 }
 
 /** Printed keycaps. The same layout file places the keys in Blender. */

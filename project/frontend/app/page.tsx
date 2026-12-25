@@ -1,23 +1,19 @@
-import Link from 'next/link';
+import { Footer } from '@/components/Footer';
+import { Calm } from '@/components/home/Calm';
+import { End } from '@/components/home/End';
 import { Film } from '@/components/home/Film';
-import { Strip } from '@/components/home/Strip';
 import { Splash } from '@/components/Splash';
-import { Button } from '@/components/ui/button';
 
 export default function Home() {
   return (
     <>
       <Splash />
-      <Film />
-      <section className="overflow-clip py-[var(--gap)]">
-        <div className="wrap flex flex-wrap items-end justify-between gap-8">
-          <h2 className="max-w-[14ch]">More of my work.</h2>
-          <Button asChild>
-            <Link href="/work">See all projects</Link>
-          </Button>
-        </div>
-        <Strip />
-      </section>
+      <Film>
+        <Calm />
+      </Film>
+      <End>
+        <Footer />
+      </End>
     </>
   );
 }

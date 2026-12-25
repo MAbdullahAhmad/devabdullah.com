@@ -1,11 +1,11 @@
 import type { StaticImageData } from 'next/image';
 import agents from '@/assets/s-agents.webp';
 import builder from '@/assets/car-builder.webp';
-import carrierscout from '@/assets/carrierscout.webp';
-import eigendots from '@/assets/eigendots.webp';
+import carrierscout from '@/assets/p-leadshub.webp';
+import eigendots from '@/assets/p-eigendots.webp';
 import eigenpipe from '@/assets/eigenpipe.webp';
 import inbox from '@/assets/s-inbox.webp';
-import kiosk from '@/assets/s-kiosk.webp';
+import enta from '@/assets/p-enta.webp';
 import pipeline from '@/assets/s-pipe.webp';
 import road from '@/assets/road-photo.webp';
 import room from '@/assets/s-room.webp';
@@ -90,8 +90,8 @@ export const cases: CaseStudy[] = [
       },
       {
         src: carrierscout,
-        alt: 'CarrierScout public website',
-        caption: 'The live website.',
+        alt: 'LeadsHub by CarrierScout: carrier cards with filters for fleet, state and cargo',
+        caption: `LeadsHub, where the team finds and saves carriers. ${SAMPLE}`,
       },
     ],
   },
@@ -140,8 +140,8 @@ export const cases: CaseStudy[] = [
       },
       {
         src: eigendots,
-        alt: 'EigenDots public website',
-        caption: 'The live website.',
+        alt: 'EigenDots website above its inbox, where AI answers and then hands a price request to sales',
+        caption: `The website, and the inbox behind it. ${SAMPLE}`,
       },
     ],
   },
@@ -193,10 +193,9 @@ export const cases: CaseStudy[] = [
         caption: `Four things right, one lamp on. ${SAMPLE}`,
       },
       {
-        src: kiosk,
-        alt: 'Hotel kiosk in Arabic and English with check in, book a room, order food and print receipt',
+        src: enta,
+        alt: 'Enta AI hotel kiosk in English and Arabic with check in, room key, food order and check out',
         caption: `The guest picks the language. ${SAMPLE}`,
-        tall: true,
       },
       {
         src: staff,

@@ -14,18 +14,21 @@ import {
   type Texture,
 } from 'three';
 import car from '@/assets/car-visualizer.webp';
+import leads from '@/assets/p-leadshub.webp';
 import inbox from '@/assets/s-inbox.webp';
 import kiosk from '@/assets/s-kiosk.webp';
-import search from '@/assets/s-search.webp';
 import { BakeLoader, bakes } from './bakes';
 import layout from './layout.json';
+import { during } from './motion';
 import { look, mix, palettes, smooth, type ThemeName } from './palette';
 import {
   appScreen,
+  chatScreen,
   codeScreen,
   displayScreen,
   grille,
   keycaps,
+  lockScreen,
   wood,
 } from './screens';
 import { film } from './store';
@@ -63,8 +66,12 @@ const FLOATS: Partial<Record<Name, { by: number[]; turn: number[] }>> = {
 const physical = (o: ConstructorParameters<typeof MeshPhysicalMaterial>[0]) =>
   new MeshPhysicalMaterial(o);
 
+/** At 3 am the big screens are asleep. */
+const awake = () =>
+  1 - 0.93 * during(67, 68, film.time) * (1 - during(75.2, 76.4, film.time));
+
 function useMaterials(theme: ThemeName) {
-  const shots = useTexture([inbox.src, search.src, car.src, kiosk.src]);
+  const shots = useTexture([leads.src, inbox.src, car.src, kiosk.src]);
   const dark = theme === 'dark';
   const p = palettes[theme];
   const lit = useMemo(() => {
@@ -88,12 +95,26 @@ function useMaterials(theme: ThemeName) {
     // the windows leave the wallpaper once they are loose objects
     display.onBeforeRender = () => {
       display.emissiveMap = isLoose(film.time) ? empty : full;
+      display.emissiveIntensity = 0.95 * awake();
+    };
+    const laptop = screen(codeScreen(dark), 1);
+    laptop.onBeforeRender = () => {
+      laptop.emissiveIntensity = awake();
+    };
+    const home = appScreen(k, 644, 1404, true);
+    const lock = lockScreen(644, 1404);
+    const chat = chatScreen(644, 1404);
+    const phone = screen(home, 0.95);
+    phone.userData = { home, lock, chat };
+    phone.onBeforeRender = () => {
+      const t = film.time;
+      phone.emissiveMap = t < 67.6 || t > 76 ? home : t < 71.4 ? lock : chat;
     };
     return {
       screenDisplay: display,
-      screenLaptop: screen(codeScreen(dark), 1),
+      screenLaptop: laptop,
       screenTablet: screen(appScreen(c, 1400, 980), 0.95),
-      screenPhone: screen(appScreen(k, 644, 1404, true), 0.95),
+      screenPhone: phone,
       lpKeys: physical({
         map: keycaps('laptop', '#0a0b0d', '#cdd5de'),
         roughness: 0.55,
@@ -145,7 +166,7 @@ function useMaterials(theme: ThemeName) {
       coffee: physical({ color: '#1c0d06', roughness: 0.06 }),
       leather: physical({ color: p.leather, roughness: 0.62, sheen: 0.4 }),
       paper: physical({ color: '#e6e0d2', roughness: 0.9 }),
-      band: physical({ color: '#1fb87c', roughness: 0.7 }),
+      band: physical({ color: '#ff6f9c', roughness: 0.7 }),
       opal: physical({
         color: '#ffffff',
         roughness: 0.3,
@@ -162,6 +183,8 @@ function useMaterials(theme: ThemeName) {
         m.emissiveMap?.dispose();
         (m.userData.full as Texture | undefined)?.dispose();
         (m.userData.empty as Texture | undefined)?.dispose();
+        for (const k of ['home', 'lock', 'chat'])
+          (m.userData[k] as Texture | undefined)?.dispose();
         m.map?.dispose();
         m.dispose();
       }),
@@ -260,7 +283,10 @@ export function Devices({
 }) {
   const { nodes } = useGLTF('/film/desk.glb');
   const mats = useMaterials(theme);
-  const [spin, turn] = useMemo(() => [new Euler(), new Quaternion()], []);
+  const [spin, turn, lift] = useMemo(
+    () => [new Euler(), new Quaternion(), new Vector3()],
+    [],
+  );
   const groups = useRef<Partial<Record<Name, Group | null>>>({});
   const parts = useMemo(
     () =>
@@ -297,7 +323,7 @@ export function Devices({
     [nodes],
   );
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock, size }) => {
     const { arrive, frame } = heroTrack.value;
     const { float: adrift } = waterTrack.value;
     const time = clock.elapsedTime;
@@ -329,6 +355,25 @@ export function Devices({
           (f.turn[2]! + Math.cos(a * 0.7) * 0.14) * adrift,
         );
         g.quaternion.multiply(turn.setFromEuler(spin));
+      }
+      if (name === 'phone') {
+        // it comes to the front for the night and for the conversation
+        const t = film.time;
+        const up = during(67.2, 68.4, t) * (1 - during(75.1, 76.1, t));
+        if (up > 0) {
+          const talk = during(71, 71.9, t);
+          const tall = size.width / size.height < 0.95;
+          lift.set(
+            mix(tall ? 0.9 : 1.6, tall ? -0.75 : -1.12, talk),
+            mix(0.75, tall ? 1.52 : 1.72, talk) + Math.sin(time * 0.8) * 0.03,
+            mix(4.2, 5.4, talk),
+          );
+          g.position.lerp(lift, up);
+          g.position.y += Math.sin(up * Math.PI) * 0.5;
+          spin.set(-0.06, mix(-0.28, 0.26, talk), 0);
+          g.quaternion.slerp(turn.setFromEuler(spin), up);
+          g.scale.setScalar(mix(1, 1.16, up));
+        } else g.scale.setScalar(1);
       }
       if (name === 'frame') {
         const m = mats.frame!;

@@ -11,7 +11,7 @@ export default function Image() {
         width: '100%',
         height: '100%',
         background:
-          'linear-gradient(120deg, #040b17 35%, #0f4fae 75%, #12a673 115%)',
+          'linear-gradient(120deg, #05061c 30%, #1b2a9e 78%, #2f43ea 110%)',
         color: '#fff',
         display: 'flex',
         flexDirection: 'column',

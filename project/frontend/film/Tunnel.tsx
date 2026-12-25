@@ -1,236 +1,187 @@
 'use client';
 
-import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { useMemo, useRef } from 'react';
 import {
+  BackSide,
+  BoxGeometry,
   Color,
-  ExtrudeGeometry,
-  Path,
+  Matrix4,
+  MeshPhysicalMaterial,
   ShaderMaterial,
-  Shape,
+  Vector3,
   type Group,
+  type InstancedMesh,
   type Mesh,
-  type MeshBasicMaterial,
-  type MeshPhysicalMaterial,
-  type Points,
 } from 'three';
-import { VIEW } from './framing';
+import { block } from './materials';
 import { during, rand } from './motion';
 import { look, mix } from './palette';
-import { tunnel } from './scenes';
-import { letters } from './screens';
 import { film } from './store';
-import { sceneTrack } from './timeline';
 
-const FRAMES = 15;
-const tint = new Color('#3f7fc0');
+const CELL = 2.5;
+const WIDE = 5; // blocks across
+const HIGH = 4;
+const DEEP = 27;
+const START = 68;
+const Y = 34;
 
-function rim(w: number, h: number, r: number, t: number) {
-  const draw = (s: Shape | Path, a: number, b: number, c: number) => {
-    s.moveTo(-a / 2 + c, -b / 2);
-    s.lineTo(a / 2 - c, -b / 2).quadraticCurveTo(
-      a / 2,
-      -b / 2,
-      a / 2,
-      -b / 2 + c,
-    );
-    s.lineTo(a / 2, b / 2 - c).quadraticCurveTo(a / 2, b / 2, a / 2 - c, b / 2);
-    s.lineTo(-a / 2 + c, b / 2).quadraticCurveTo(
-      -a / 2,
-      b / 2,
-      -a / 2,
-      b / 2 - c,
-    );
-    s.lineTo(-a / 2, -b / 2 + c).quadraticCurveTo(
-      -a / 2,
-      -b / 2,
-      -a / 2 + c,
-      -b / 2,
-    );
-  };
-  const s = new Shape();
-  draw(s, w, h, r);
-  const hole = new Path();
-  draw(hole, w - t * 2, h - t * 2, r - t);
-  s.holes.push(hole);
-  return new ExtrudeGeometry(s, {
-    depth: 0.16,
-    bevelSize: 0.02,
-    bevelThickness: 0.02,
-    bevelSegments: 2,
-    curveSegments: 8,
-  });
-}
+const glass = new MeshPhysicalMaterial({
+  color: '#070a38',
+  roughness: 0.05,
+  metalness: 0.35,
+  clearcoat: 1,
+  clearcoatRoughness: 0.02,
+  transparent: true,
+  opacity: 0.86,
+  envMapIntensity: 3,
+  fog: false,
+});
 
-/** A run through glass frames, with ten people and then ten thousand. */
-export function Tunnel({ people }: { people: number }) {
+/** Light behind the blocks. It shows as thin lines in the gaps. */
+const lines = new ShaderMaterial({
+  side: BackSide,
+  uniforms: {
+    uTime: { value: 0 },
+    uHead: { value: 0 },
+    uOn: { value: 0 },
+    uLow: { value: new Color() },
+    uHigh: { value: new Color() },
+  },
+  vertexShader: /* glsl */ `
+    varying vec3 vP;
+    void main() { vP = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.0); }`,
+  fragmentShader: /* glsl */ `
+    varying vec3 vP;
+    uniform float uTime, uHead, uOn;
+    uniform vec3 uLow, uHigh;
+    void main() {
+      float d = uHead - vP.z;
+      // rings of light running ahead, and one rose spark among them
+      float run = pow(0.5 + 0.5 * sin(d * 0.42 - uTime * 2.6), 10.0);
+      float spark = smoothstep(0.985, 1.0, sin(d * 0.12 - uTime * 0.9)) * step(0.0, sin(vP.x * 2.0 + vP.y));
+      // only the seams between the blocks are lit
+      vec3 q = abs(fract((vP - vec3(1.25, 34.0, 66.75)) / 2.5 + 0.5) - 0.5) * 2.5;
+      bool side = abs(vP.x) > 7.2;
+      float gap = min(side ? q.y : q.x, q.z);
+      float seam = smoothstep(0.2, 0.06, gap);
+      vec3 c = mix(uLow, uHigh, 0.18 + 0.82 * run) + vec3(1.6, 0.3, 0.7) * spark;
+      c *= mix(0.55, 1.0, smoothstep(0.0, 34.0, d));
+      gl_FragColor = vec4(mix(vec3(0.004, 0.005, 0.05), c, seam) * uOn, 1.0);
+    }`,
+});
+
+/** The way in: a run through dark, polished blocks with light between them. */
+export function Tunnel() {
   const root = useRef<Group>(null);
-  const frames = useRef<Group>(null);
-  const words = useRef<(Mesh | null)[]>([]);
-  const crowd = useRef<Points>(null);
-  const size = useThree((s) => s.size);
-  const aspect = size.width / size.height;
-  const tall = aspect < 0.95;
-  const geometry = useMemo(
-    () => (tall ? rim(2.1, 3.7, 0.4, 0.07) : rim(5.2, 3.0, 0.5, 0.08)),
-    [tall],
-  );
-  useEffect(() => () => geometry.dispose(), [geometry]);
-  const type = useMemo(
-    () => tunnel.map((l) => letters([...l], { px: 300, gap: 0.98 })),
-    [],
-  );
-
-  const cloud = useMemo(() => {
-    const next = rand(4242);
-    const a = new Float32Array(people * 3);
-    const who = new Float32Array(people);
-    for (let i = 0; i < people; i++) {
-      const t = next() * 6.283;
-      const r = Math.sqrt(0.12 + next() * 0.88);
-      a[i * 3] = Math.cos(t) * r;
-      a[i * 3 + 1] = Math.sin(t) * r;
-      a[i * 3 + 2] = i < 10 ? i / 10 : next();
-      who[i] = i < 10 ? 0 : next();
+  const mesh = useRef<InstancedMesh>(null);
+  const list = useMemo(() => {
+    const next = rand(909);
+    const out: {
+      p: Vector3;
+      n: Vector3;
+      s: number;
+      push: number;
+      z: number;
+    }[] = [];
+    const hw = (WIDE * CELL) / 2;
+    const hh = (HIGH * CELL) / 2;
+    for (let k = 0; k < DEEP; k++) {
+      const z = START - k * CELL;
+      const add = (x: number, y: number, nx: number, ny: number) =>
+        out.push({
+          p: new Vector3(x, y, z),
+          n: new Vector3(nx, ny, 0),
+          s: next(),
+          push: next() < 0.2 ? 0.35 + next() * 0.95 : next() * 0.22,
+          z,
+        });
+      for (let i = 0; i < WIDE; i++) {
+        const x = (i - (WIDE - 1) / 2) * CELL;
+        add(x, hh + CELL / 2, 0, -1);
+        add(x, -hh - CELL / 2, 0, 1);
+      }
+      for (let j = 0; j < HIGH; j++) {
+        const y = (j - (HIGH - 1) / 2) * CELL;
+        add(hw + CELL / 2, y, -1, 0);
+        add(-hw - CELL / 2, y, 1, 0);
+      }
     }
-    return { a, who };
-  }, [people]);
-  const dots = useMemo(
-    () =>
-      new ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        uniforms: {
-          uTravel: { value: 0 },
-          uShare: { value: 0 },
-          uPx: { value: 1 },
-          uAlpha: { value: 1 },
-          uFew: { value: new Color('#1fd18b') },
-          uMany: { value: new Color() },
-          uRoom: { value: [2.2, 1.2] },
-        },
-        vertexShader: /* glsl */ `
-          attribute float who;
-          uniform float uTravel, uShare, uPx;
-          uniform vec2 uRoom;
-          varying float vA, vFew;
-          void main() {
-            vFew = who == 0.0 ? 1.0 : 0.0;
-            float z = -fract(position.z - uTravel) * 30.0 + 1.0;
-            vec4 v = modelViewMatrix * vec4(position.xy * uRoom, z, 1.0);
-            gl_Position = projectionMatrix * v;
-            float on = vFew > 0.5 ? 1.0 : step(who, uShare);
-            vA = on * smoothstep(-0.6, -2.4, v.z) * smoothstep(-29.0, -20.0, v.z);
-            gl_PointSize = clamp(uPx * mix(34.0, 82.0, vFew) / -v.z, 1.2, 60.0) * on;
-          }`,
-        fragmentShader: /* glsl */ `
-          uniform vec3 uFew, uMany;
-          uniform float uAlpha;
-          varying float vA, vFew;
-          void main() {
-            float d = length(gl_PointCoord - 0.5);
-            float a = smoothstep(0.5, 0.36, d) * vA * uAlpha;
-            if (a < 0.01) discard;
-            gl_FragColor = vec4(mix(uMany, uFew, vFew), a);
-          }`,
-      }),
-    [],
-  );
+    return out;
+  }, []);
+  const tmp = useRef({ m: new Matrix4(), p: new Vector3() });
 
-  useFrame(({ clock, gl }) => {
+  useFrame(({ clock, camera }) => {
     const g = root.current;
     if (!g) return;
-    const q = sceneTrack.value.tunnel;
-    g.visible = q > 0.001 && q < 0.999;
+    const t = film.time;
+    g.visible = t > 9.25 && t < 13.1;
     if (!g.visible) return;
-    const ends = during(0, 0.1, q) * (1 - during(0.9, 1, q));
-    frames.current?.children.forEach((c, i) => {
-      const z = -30 - i * 2.4 + q * 68;
-      c.position.z = z;
-      c.visible = z < -0.7;
-      c.rotation.z = (i % 2 ? 1 : -1) * 0.05 + i * 0.035 + q * 0.5;
-      const m = (c as Mesh).material as MeshPhysicalMaterial;
-      m.color.copy(look.glass).lerp(tint, look.day * 0.75);
-      m.opacity = 0.75 * Math.min(1, Math.max(0, (30 + z) / 14)) * ends;
-      m.envMapIntensity = mix(2.4, 1.4, look.day);
-    });
-    const width = VIEW * 5 * aspect;
-    [
-      [0.06, 0.22, 0.48, 0.58],
-      [0.5, 0.64, 0.87, 0.96],
-    ].forEach(([a, b, c, d], i) => {
-      const m = words.current[i];
-      if (!m) return;
-      const come = during(a!, b!, q);
-      const go = during(c!, d!, q);
-      const drift = (q - b!) / (c! - b!);
-      const side = i ? 1 : -1;
-      const s = (width * (tall ? 0.8 : 0.66)) / (type[i]!.aspect * 1);
-      m.scale.set(s * type[i]!.aspect, s, 1);
-      m.position.set(
-        mix(side * 2.2, side * (tall ? 0 : 0.12), come) + side * go * 2.4,
-        tall ? 0.1 : i ? -0.05 : 0.08,
-        mix(-24, -5.2, come) + Math.max(0, drift) * 0.35 + go * 4.2,
+    const c = clock.elapsedTime;
+    const { m, p } = tmp.current;
+    const grow = during(9.3, 10.5, t);
+    list.forEach((b, i) => {
+      // blocks far ahead arrive first and slide into the wall
+      const far = Math.min(1, (START - b.z) / 60);
+      const k = Math.min(
+        1,
+        Math.max(0, grow * 2.2 - (1 - far) * 0.9 - b.s * 0.3),
       );
-      m.rotation.set(
-        0,
-        mix(-side * 1.25, -side * (tall ? 0.42 : 0.55), come) - side * go * 0.7,
-        side * 0.03,
-      );
-      const mat = m.material as MeshBasicMaterial;
-      mat.opacity = come * (1 - go);
-      mat.color.copy(look.text);
-      m.visible = mat.opacity > 0.01;
+      const e = 1 - Math.pow(1 - k, 3);
+      const near = Math.exp(-Math.pow((camera.position.z - 9 - b.z) / 9, 2));
+      const push =
+        b.push * (0.75 + 0.25 * Math.sin(c * 0.8 + b.s * 40)) +
+        near * b.s * 0.5;
+      p.copy(b.p).addScaledVector(b.n, push - (1 - e) * 7);
+      p.y += Y;
+      const s = e * 0.965;
+      m.makeScale(s, s, s).setPosition(p);
+      mesh.current?.setMatrixAt(i, m);
     });
-    const u = (crowd.current!.material as ShaderMaterial).uniforms;
-    u.uTravel!.value = clock.elapsedTime * 0.018 + film.time * 0.13;
-    u.uShare!.value = during(0.5, 0.76, q);
-    u.uPx!.value = gl.getPixelRatio();
-    u.uAlpha!.value = ends;
-    u.uRoom!.value = tall ? [1.0, 1.8] : [2.35, 1.3];
-    u.uMany!.value.copy(look.glass);
-    if (look.day > 0.5) u.uMany!.value.set('#2f6fb4');
+    if (mesh.current) mesh.current.instanceMatrix.needsUpdate = true;
+    glass.envMapIntensity = mix(1.9, 1.4, look.day);
+    const u = lines.uniforms;
+    u.uTime!.value = c;
+    u.uHead!.value = camera.position.z;
+    u.uOn!.value = during(9.7, 10.7, t);
+    u.uLow!.value.set('#1d2fd8');
+    u.uHigh!.value.setRGB(1.5, 1.6, 3);
   });
-
+  const length = DEEP * CELL;
   return (
     <group ref={root} visible={false}>
-      <group ref={frames}>
-        {Array.from({ length: FRAMES }, (_, i) => (
-          <mesh key={i} geometry={geometry}>
-            <meshPhysicalMaterial
-              transparent
-              roughness={0.12}
-              metalness={0.55}
-              clearcoat={1}
-              iridescence={0.8}
-              depthWrite={false}
-            />
-          </mesh>
-        ))}
-      </group>
-      <points ref={crowd} material={dots} frustumCulled={false}>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[cloud.a, 3]} />
-          <bufferAttribute attach="attributes-who" args={[cloud.who, 1]} />
-        </bufferGeometry>
-      </points>
-      {type.map((t, i) => (
-        <mesh
-          key={i}
-          ref={(m) => {
-            words.current[i] = m;
-          }}
-          renderOrder={6}
-        >
-          <planeGeometry args={[1, 1]} />
-          <meshBasicMaterial
-            alphaMap={t.map}
-            transparent
-            alphaTest={0.03}
-            side={2}
-          />
-        </mesh>
-      ))}
+      <instancedMesh
+        ref={mesh}
+        args={[block(CELL, CELL, CELL, 0.16), glass, list.length]}
+        frustumCulled={false}
+        renderOrder={1}
+      />
+      <Shell length={length} />
     </group>
+  );
+}
+
+/** Four walls of light, open at both ends. */
+function Shell({ length }: { length: number }) {
+  const ref = useRef<Mesh>(null);
+  const geometry = useMemo(() => {
+    const g = new BoxGeometry(
+      WIDE * CELL + CELL * 0.9,
+      HIGH * CELL + CELL * 0.9,
+      length,
+    );
+    g.setDrawRange(0, 24);
+    return g;
+  }, [length]);
+  useFrame(() => {
+    if (ref.current) ref.current.visible = film.time > 9.7;
+  });
+  return (
+    <mesh
+      ref={ref}
+      geometry={geometry}
+      material={lines}
+      position={[0, Y, START + CELL / 2 - length / 2]}
+    />
   );
 }

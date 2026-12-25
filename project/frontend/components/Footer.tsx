@@ -37,7 +37,7 @@ export function Footer() {
   const { contact } = profile;
   return (
     <footer className="deep relative overflow-clip rounded-t-[clamp(28px,4vw,56px)]">
-      <div className="wrap grid gap-x-16 gap-y-14 pt-[clamp(72px,9vw,130px)] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <div className="wrap grid gap-x-16 gap-y-14 pt-[clamp(104px,9vw,130px)] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div>
           <h2>Tell me what you want to build.</h2>
           <p className="lead quiet mt-6">
@@ -52,7 +52,7 @@ export function Footer() {
             </Button>
           </div>
         </div>
-        <div className="grid grid-cols-2 content-end gap-8">
+        <div className="grid grid-cols-[auto_1fr] content-end gap-10 max-md:text-[.95rem] md:grid-cols-2">
           <ul className="grid content-start gap-1">
             {LINKS.map(([href, label]) => (
               <li key={href}>

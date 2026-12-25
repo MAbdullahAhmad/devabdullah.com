@@ -38,3 +38,12 @@ export const caustics = /* glsl */ `
     return clamp(pow(abs(c), 8.0), 0.0, 1.4);
   }
 `;
+
+/** The air inside the display: far things take on its color. */
+export const haze = /* glsl */ `
+  uniform vec3 uFog;
+  uniform float uNear, uFar;
+  vec3 inHaze(vec3 c, float d) {
+    return mix(c, uFog, smoothstep(uNear, uFar, d));
+  }
+`;

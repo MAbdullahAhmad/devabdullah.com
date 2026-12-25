@@ -29,7 +29,7 @@ const fragment = /* glsl */ `
   precision highp float;
   uniform sampler2D uMap;
   uniform vec2 uSize, uCrop;
-  uniform float uRadius, uAlpha, uGain;
+  uniform float uRadius, uAlpha, uGain, uShift;
   varying vec2 vUv;
   varying float vEdge;
   void main() {
@@ -39,7 +39,7 @@ const fragment = /* glsl */ `
     float a = (1.0 - smoothstep(-fwidth(d), 0.0, d)) * uAlpha;
     if (a < 0.01) discard;
     // keep the top of the picture when it has to be cropped
-    vec2 uv = vec2(0.5 + (vUv.x - 0.5) * uCrop.x, 1.0 - (1.0 - vUv.y) * uCrop.y);
+    vec2 uv = vec2(0.5 + (vUv.x - 0.5) * uCrop.x, 1.0 - (1.0 - vUv.y) * uCrop.y - uShift * (1.0 - uCrop.y));
     float s = 0.006 * vEdge * (0.4 + abs(vUv.x - 0.5));
     vec3 c = vec3(texture2D(uMap, uv + vec2(s, 0.0)).r,
                   texture2D(uMap, uv).g,
@@ -91,6 +91,8 @@ export function Sheet({
         uRadius: { value: radius },
         uAlpha: { value: 1 },
         uGain: { value: 1 },
+        // 0 shows the top of a tall picture, 1 its end
+        uShift: { value: 0 },
         uBend: { value: bend },
         uWave: { value: 0 },
         uTime: { value: 0 },

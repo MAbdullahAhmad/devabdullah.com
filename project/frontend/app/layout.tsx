@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { ExceptHome } from '@/components/ExceptHome';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { Smooth } from '@/components/Smooth';
@@ -25,8 +26,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f3f8fb' },
-    { media: '(prefers-color-scheme: dark)', color: '#040b17' },
+    { media: '(prefers-color-scheme: light)', color: '#f4f5ff' },
+    { media: '(prefers-color-scheme: dark)', color: '#05061c' },
   ],
 };
 
@@ -56,7 +57,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Smooth />
           <Header />
           <main id="main">{children}</main>
-          <Footer />
+          <ExceptHome>
+            <Footer />
+          </ExceptHome>
         </Themes>
         <script
           type="application/ld+json"
