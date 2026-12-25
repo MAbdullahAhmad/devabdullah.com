@@ -50,6 +50,7 @@ export function ToTop() {
         className="pointer-events-none fixed inset-0 z-40 bg-bg opacity-0"
       />
       <div
+        data-tool
         inert={!show}
         className={cn(
           'fixed right-[max(12px,calc(var(--pad)-24px))] bottom-[max(16px,2.6svh)] z-41 transition-[opacity,translate] duration-300',

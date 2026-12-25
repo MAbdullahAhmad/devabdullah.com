@@ -363,6 +363,18 @@ html:has(.cover:not([data-past])) header.site,
     padding-top: 84px;
   }
 
+  /* demo mode: only the site, no controls, scrollbar or pointer */
+  html[data-demo] {
+    scrollbar-width: none;
+  }
+  html[data-demo='on'],
+  html[data-demo='on'] * {
+    cursor: none !important;
+  }
+  html[data-demo] [data-tool] {
+    display: none;
+  }
+
   /* splash: only transforms and opacity move, so it stays smooth while the
      3D scene loads on the main thread */
   .splash {

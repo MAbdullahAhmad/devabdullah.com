@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { Demo } from '@/components/demo/Demo';
 import { ExceptHome } from '@/components/ExceptHome';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <main id="main">{children}</main>
           <StartHost />
           <ToTop />
+          <Demo />
           <ExceptHome>
             <Footer />
           </ExceptHome>

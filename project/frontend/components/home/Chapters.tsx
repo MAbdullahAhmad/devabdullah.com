@@ -76,6 +76,7 @@ export function Chapters() {
         className="pointer-events-none fixed inset-0 z-40 bg-bg opacity-0"
       />
       <div
+        data-tool
         inert={!show}
         className={cn(
           'fixed bottom-[max(16px,2.6svh)] left-[max(12px,calc(var(--pad)-24px))] z-41 flex gap-2 transition-opacity duration-300',

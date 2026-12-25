@@ -10,3 +10,15 @@ export const file = (name: string) => FOLDER + name;
 export const first = ['hall.glb', 'desk.glb', 'parts.glb', 'env-dark.exr'].map(
   file,
 );
+
+/** The pictures of the scene. They come after the list above. */
+export const then = [
+  'hall-dark.webp',
+  'floor-dark.webp',
+  'deskOn-dark.webp',
+  'deskOff-dark.webp',
+  'logos.webp',
+  'earth.webp',
+  'earth-more.webp',
+  'enta.png',
+].map(file);
