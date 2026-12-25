@@ -4,7 +4,13 @@ import { useTheme } from 'next-themes';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import portrait from '@/assets/portrait.webp';
 import { Button } from '@/components/ui/button';
 import { projects } from '@/content/work';
@@ -19,7 +25,8 @@ import {
   stops,
   sunk,
 } from '@/film/scenes';
-import { film, REST, useLoading } from '@/film/store';
+import { SCROLL, secondAt } from '@/film/pace';
+import { film, useLoading } from '@/film/store';
 import { cn } from '@/lib/cn';
 import { useMedia, useMounted } from '@/lib/media';
 import { Chapters } from './Chapters';
@@ -248,7 +255,7 @@ export function Film({ children }: { children: ReactNode }) {
       // the last seconds play while the first plain section comes in
       film.second = plain
         ? 0
-        : Math.min(1, Math.max(0, -top / run)) * REST + over * 2;
+        : secondAt(Math.min(1, Math.max(0, -top / run))) + over * 2;
       setPlaying(film.second > 0.3);
       // Without the film, the menu follows the dark hero by itself.
       if (plain)
@@ -535,8 +542,9 @@ export function Film({ children }: { children: ReactNode }) {
           'pointer-events-none',
           plain
             ? '-mt-[100svh] h-svh'
-            : '-mt-[100svh] h-[2300svh] md:h-[2900svh]',
+            : '-mt-[100svh] h-[calc(var(--film)*25svh)] md:h-[calc(var(--film)*31svh)]',
         )}
+        style={{ '--film': SCROLL } as CSSProperties}
       />
       {plain && mounted && (
         <div className="relative bg-bg">

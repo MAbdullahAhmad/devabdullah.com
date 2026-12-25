@@ -7,7 +7,9 @@ export const profile = {
     email: 'info@devabdullah.com',
     phone: '+923104090514',
     phoneLabel: '+92 310 4090514',
-    whatsapp: 'https://wa.me/923104090514',
+    /** Every phone number on the site opens WhatsApp, with a first line ready. */
+    whatsapp:
+      'https://wa.me/923104090514?text=Hi%20Abdullah%2C%20I%20found%20you%20through%20devabdullah.com.%20',
     linkedin: 'https://www.linkedin.com/in/m-abdullah-ahmad/',
   },
 } as const;

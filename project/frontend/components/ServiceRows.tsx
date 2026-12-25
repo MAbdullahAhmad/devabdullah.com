@@ -1,18 +1,26 @@
+import Image from 'next/image';
 import Link from 'next/link';
+import car from '@/assets/car-visualizer.webp';
+import sales from '@/assets/dots-sales.webp';
+import dots from '@/assets/p-eigendots.webp';
+import enta from '@/assets/p-enta.webp';
+import leads from '@/assets/p-leadshub.webp';
+import scout from '@/assets/scout-home.webp';
 import { Scene } from '@/components/Cover';
 import { services } from '@/content/services';
 import { stills } from '@/content/stills';
 
+/** A real screen of the example project, and the light behind it. */
 const PIC = [
-  stills.dots,
-  stills.hotel,
-  stills.trucks,
-  stills.car,
-  stills.phone,
-  stills.broken,
-];
+  [dots, stills.dots],
+  [enta, stills.hotel],
+  [leads, stills.trucks],
+  [car, stills.car],
+  [sales, stills.phone],
+  [scout, stills.broken],
+] as const;
 
-/** The six kinds of work, each on a scene that shows it. */
+/** The six kinds of work, each with a real product that shows it. */
 export function ServiceRows() {
   return (
     <ul className="grid gap-4 md:grid-cols-2 md:gap-6">
@@ -20,18 +28,25 @@ export function ServiceRows() {
         <li key={title}>
           <Link
             href={href}
-            className="scene scene-top night flex min-h-[25rem] flex-col justify-end rounded-[var(--radius-panel)] p-6 md:aspect-[16/11] md:min-h-0 md:p-9"
+            className="scene night flex h-full flex-col rounded-[var(--radius-panel)] p-3 md:p-4"
           >
-            <Scene
-              still={PIC[i]!}
-              wideOnly
-              sizes="(max-width: 767px) 170vw, 60vw"
-            />
-            <h2 className="text-[clamp(1.75rem,2.7vw,2.7rem)]">{title}</h2>
-            <p className="mt-3 max-w-[31em] text-ink/85">{text}</p>
-            <p className="mt-4 font-[580] underline decoration-ink/40 underline-offset-4">
-              See {name}
-            </p>
+            <div className="haze">
+              <Scene still={PIC[i]![1]} sizes="40vw" />
+            </div>
+            <div className="screen aspect-[16/9.4] rounded-[calc(var(--radius-panel)-8px)]!">
+              <Image
+                src={PIC[i]![0]}
+                alt=""
+                sizes="(max-width: 767px) 92vw, 46vw"
+              />
+            </div>
+            <div className="px-3 pt-6 pb-4 md:px-5 md:pb-5">
+              <h2 className="text-[clamp(1.75rem,2.5vw,2.5rem)]">{title}</h2>
+              <p className="mt-3 max-w-[31em] text-ink/85">{text}</p>
+              <p className="mt-4 font-[580] underline decoration-ink/40 underline-offset-4">
+                See {name}
+              </p>
+            </div>
           </Link>
         </li>
       ))}

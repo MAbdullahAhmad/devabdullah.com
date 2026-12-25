@@ -52,7 +52,7 @@ export default function Resume() {
         <p className="small quiet mt-5">
           {profile.city}.{' '}
           <a href={`mailto:${contact.email}`}>{contact.email}</a>,{' '}
-          <a href={`tel:${contact.phone}`}>{contact.phoneLabel}</a>,{' '}
+          <a href={contact.whatsapp}>{contact.phoneLabel}</a>,{' '}
           <a href={contact.linkedin}>LinkedIn</a>
         </p>
       </Cover>

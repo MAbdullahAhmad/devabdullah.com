@@ -19,14 +19,9 @@ export default function Privacy() {
           <div className="prose body">
             <h2>If you use the contact form</h2>
             <p>
-              Your name, email, company and message are sent to me by email so I
-              can answer. They are not kept in a database on this site and not
-              shared with anyone else, apart from the email service that
-              delivers them.
-            </p>
-            <p>
-              To stop spam, the server remembers how many times a network
-              address has used the form for a few minutes, in memory only.
+              The form writes a message from what you type and opens it in your
+              own email app or in WhatsApp. You send it from there. Nothing you
+              type is sent to or stored on this site.
             </p>
             <h2>Links to other sites</h2>
             <p>

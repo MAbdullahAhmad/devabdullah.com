@@ -20,6 +20,7 @@ npm run check    # lint, types, formatting and production build
 | `content/stills.ts`   | Pictures from the film that open the other pages            |
 | `film/scenes.ts`      | Texts of the film and the second each one appears           |
 | `film/timeline.ts`    | Camera and scene movement                                   |
+| `film/pace.ts`        | How much scrolling each part of the film gets               |
 | `film/`               | The 3D scenes. Models and baked light are in `public/film/` |
 | `components/home/`    | The home page around the film, and its ending               |
 | `components/moments/` | One interactive demo per project                            |
@@ -33,5 +34,5 @@ npm run check    # lint, types, formatting and production build
 Visitors who ask for reduced motion, or whose browser has no 3D, get a plain
 version of the home page with the same content.
 
-The contact form needs SMTP or Resend settings, see `.env.example`. Without
-them it offers the visitor a filled-in email instead.
+The contact form opens the visitor's own email app with the message written, or
+WhatsApp. It needs no server settings.

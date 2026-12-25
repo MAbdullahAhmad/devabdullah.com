@@ -1,7 +1,6 @@
 import type { StaticImageData } from 'next/image';
 import advisory from '@/assets/advisory.webp';
 import brand from '@/assets/s-brand.webp';
-import builder from '@/assets/car-builder.webp';
 import carrierscout from '@/assets/p-leadshub.webp';
 import central from '@/assets/eigencentral.webp';
 import campaigns from '@/assets/eigencampaigns.webp';
@@ -14,8 +13,10 @@ import kid from '@/assets/p-kidground.webp';
 import mapGuide from '@/assets/map-guide.webp';
 import pipe from '@/assets/eigenpipe.webp';
 import ranking from '@/assets/ranking.webp';
+import raza from '@/assets/raza.webp';
 import road from '@/assets/road-photo.webp';
 import enta from '@/assets/p-enta.webp';
+import sleep from '@/assets/sleep-app.webp';
 import vimo from '@/assets/vimo.webp';
 import vin from '@/assets/s-vin.webp';
 import visualizer from '@/assets/car-visualizer.webp';
@@ -117,14 +118,6 @@ export const projects: Project[] = [
     slug: 'talosian',
   },
   {
-    name: 'Ryft configurator',
-    line: 'Build the car, then send the workshop a sheet it can follow.',
-    fields: ['Automotive'],
-    img: builder,
-    at: '50% 40%',
-    href: 'https://ryft.co/',
-  },
-  {
     name: 'VIN inspection',
     line: 'Type the VIN and the car identifies itself. Mark what is broken and compare with last time.',
     fields: ['Automotive'],
@@ -144,6 +137,7 @@ export const projects: Project[] = [
     name: 'Raza Environmental',
     line: 'US building inspections from booking to field check to lab result to report.',
     fields: ['Property'],
+    img: raza,
     href: 'https://razaenvironmental.com',
   },
   {
@@ -202,6 +196,8 @@ export const projects: Project[] = [
     name: 'ExceedSleep',
     line: 'Listens overnight, finds the snoring, and explains the night in the morning.',
     fields: ['Community and learning', 'AI agents'],
+    img: sleep,
+    at: '50% 0',
     href: 'https://eigensol.com/case-studies/sleep-tracking',
   },
   {

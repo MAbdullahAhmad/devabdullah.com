@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { progressAt } from './pace';
 
 /** Scroll state of the film. Read every frame, never in React. */
 export const film = {
@@ -39,7 +40,7 @@ export function placeOf(second: number) {
   const el = document.querySelector<HTMLElement>('[data-track]');
   if (!el) return 0;
   const { top, height } = el.getBoundingClientRect();
-  return scrollY + top + (Math.max(0, second) / REST) * (height - innerHeight);
+  return scrollY + top + progressAt(second) * (height - innerHeight);
 }
 /** The second at which the camera is home and the plain sections begin.
  *  The same as `beats.rest` in the timeline, kept here so that pages without

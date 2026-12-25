@@ -58,7 +58,7 @@ export function End({ children }: { children: ReactNode }) {
       ending.q = Math.max(-1, q);
       const leave = Math.max(0, q - 2.35);
       if (card.current) {
-        const on = ease(1.5, 1.8, q);
+        const on = ease(0.94, 1.2, q);
         card.current.style.opacity = on.toFixed(3);
         card.current.style.transform = `translateY(${((1 - on) * 40 - leave * innerHeight * 1.24).toFixed(1)}px)`;
         card.current.inert = on < 0.5 || leave > 0.5;

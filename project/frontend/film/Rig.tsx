@@ -109,8 +109,14 @@ export function Rig({ still, theme }: { still: boolean; theme: ThemeName }) {
     const camera = state.camera as PerspectiveCamera;
     // A little lag makes the camera feel like it has weight.
     const before = head.current;
+    const gap = film.second - before;
+    // a hard flick of the wheel can't rush it: the camera has a top speed,
+    // higher only when it has a long way to catch up
+    const most = (2.4 + Math.abs(gap) * 1.6) * Math.min(dt, 0.1);
     head.current +=
-      (film.second - before) * (still || film.jump ? 1 : 1 - Math.exp(-dt * 6));
+      still || film.jump
+        ? gap
+        : Math.max(-most, Math.min(most, gap * (1 - Math.exp(-dt * 6))));
     const speed = film.jump
       ? 0
       : (head.current - before) / 10 / Math.max(dt, 0.008);

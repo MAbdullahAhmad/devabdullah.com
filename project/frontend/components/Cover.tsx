@@ -8,20 +8,17 @@ import type { Still } from '@/content/stills';
 export function Scene({
   still,
   first,
-  wideOnly,
   sizes = '100vw',
 }: {
   still: Still;
   /** Set for the picture at the top of a page, so it loads right away. */
   first?: boolean;
-  /** Use the wide picture on phones too. */
-  wideOnly?: boolean;
   sizes?: string;
 }) {
   const props = (src: Still['wide']) =>
     getImageProps({ src, alt: '', sizes, quality: 75 }).props;
   const wide = props(still.wide);
-  const { srcSet, ...tall } = props(wideOnly ? still.wide : still.tall);
+  const { srcSet, ...tall } = props(still.tall);
   return (
     <picture>
       <source
@@ -38,7 +35,7 @@ export function Scene({
         style={
           {
             objectPosition: still.at,
-            '--lift': `-${(!wideOnly && still.lift) || 0}%`,
+            '--lift': `-${still.lift ?? 0}%`,
           } as CSSProperties
         }
       />

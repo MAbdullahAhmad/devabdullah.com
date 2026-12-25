@@ -199,8 +199,8 @@ function Tablet() {
     if (!g || !pen.current) return;
 
     const come = ease(-1, -0.1, q);
-    const turn = ease(0.92, 1.7, q);
-    const side = ease(0.98, 1.66, q);
+    const turn = ease(0.84, 1.62, q);
+    const side = ease(0.76, 1.16, q);
     const leave = Math.max(0, q - 2.35);
     const s =
       (tall ? 0.62 * Math.min(1, aspect / 0.46) : Math.min(1, aspect / 1.5)) *

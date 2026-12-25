@@ -1,17 +1,18 @@
 import type { StaticImageData } from 'next/image';
-import agents from '@/assets/s-agents.webp';
-import builder from '@/assets/car-builder.webp';
-import carrierscout from '@/assets/p-leadshub.webp';
-import eigendots from '@/assets/p-eigendots.webp';
+import models from '@/assets/car-models.webp';
+import visualizer from '@/assets/car-visualizer.webp';
+import lab from '@/assets/dots-lab.webp';
+import sales from '@/assets/dots-sales.webp';
 import eigenpipe from '@/assets/eigenpipe.webp';
-import inbox from '@/assets/s-inbox.webp';
+import booking from '@/assets/enta-booking.webp';
+import eigendots from '@/assets/p-eigendots.webp';
 import enta from '@/assets/p-enta.webp';
-import pipeline from '@/assets/s-pipe.webp';
+import carrierscout from '@/assets/p-leadshub.webp';
+import log from '@/assets/pipe-log.webp';
 import road from '@/assets/road-photo.webp';
 import room from '@/assets/s-room.webp';
-import search from '@/assets/s-search.webp';
-import staff from '@/assets/s-staff.webp';
-import visualizer from '@/assets/car-visualizer.webp';
+import scout from '@/assets/scout-home.webp';
+import tool from '@/assets/scout-tool.webp';
 
 export interface Shot {
   src: StaticImageData;
@@ -79,19 +80,19 @@ export const cases: CaseStudy[] = [
     live: { href: 'https://carrierscout.co', label: 'carrierscout.co' },
     shots: [
       {
-        src: search,
-        alt: 'Carrier search with filters for authority, fleet size, state and inspections',
-        caption: `Filter first, then call. ${SAMPLE}`,
-      },
-      {
-        src: pipeline,
-        alt: 'Sales pipeline with four stages of carrier leads',
-        caption: `A saved carrier is already a lead. ${SAMPLE}`,
-      },
-      {
         src: carrierscout,
         alt: 'LeadsHub by CarrierScout: carrier cards with filters for fleet, state and cargo',
         caption: `LeadsHub, where the team finds and saves carriers. ${SAMPLE}`,
+      },
+      {
+        src: scout,
+        alt: 'CarrierScout home page: Keep your trucking business moving',
+        caption: 'The public site, with LeadsHub and the free tools.',
+      },
+      {
+        src: tool,
+        alt: 'Cost per mile calculator on CarrierScout',
+        caption: 'One of the 18 free tools: what a mile really costs.',
       },
     ],
   },
@@ -134,14 +135,19 @@ export const cases: CaseStudy[] = [
     live: { href: 'https://eigendots.com', label: 'eigendots.com' },
     shots: [
       {
-        src: inbox,
-        alt: 'Unified inbox where AI answers a customer and hands a price request to a person',
-        caption: `The AI knew the delivery times. It did not invent a discount. ${SAMPLE}`,
-      },
-      {
         src: eigendots,
         alt: 'EigenDots website above its inbox, where AI answers and then hands a price request to sales',
         caption: `The website, and the inbox behind it. ${SAMPLE}`,
+      },
+      {
+        src: lab,
+        alt: 'The Lab in EigenDots: a playbook answers a made-up customer and is marked against its requirements',
+        caption: `The Lab: a playbook meets made-up customers first. ${SAMPLE}`,
+      },
+      {
+        src: sales,
+        alt: 'EigenDots sales board with leads in columns',
+        caption: `Real buyers land on the sales board with the whole chat. ${SAMPLE}`,
       },
     ],
   },
@@ -188,24 +194,19 @@ export const cases: CaseStudy[] = [
     },
     shots: [
       {
-        src: room,
-        alt: 'Hotel room photo checked against a checklist, with a light marked as left on',
-        caption: `Four things right, one lamp on. ${SAMPLE}`,
-      },
-      {
         src: enta,
         alt: 'Enta AI hotel kiosk in English and Arabic with check in, room key, food order and check out',
         caption: `The guest picks the language. ${SAMPLE}`,
       },
       {
-        src: staff,
-        alt: 'Hotel staff panel with shifts, tasks and an AI summary',
-        caption: `The staff side: shifts, tasks and what to look at first. ${SAMPLE}`,
+        src: booking,
+        alt: 'Enta AI suggesting a rental unit in Riyadh while the guest talks to it',
+        caption: `It suggests a place and the guest answers by voice. ${SAMPLE}`,
       },
       {
-        src: agents,
-        alt: 'Settings of a front desk assistant',
-        caption: `The hotel decides what the assistant may do. ${SAMPLE}`,
+        src: room,
+        alt: 'Hotel room photo checked against a checklist, with a light marked as left on',
+        caption: `Four things right, one lamp on. ${SAMPLE}`,
       },
     ],
   },
@@ -237,7 +238,6 @@ export const cases: CaseStudy[] = [
     ],
     result: [
       '44 car configurations and more than 100 variants, with public and wholesale orders.',
-      'A second visualizer for Ryft uses the same thinking for a different catalog.',
     ],
     part: 'Rendering, part outlines, compatibility and pricing rules, and the dealer order flow.',
     stack: 'JavaScript, TypeScript, SVG, HTML5 Canvas, Laravel, MySQL',
@@ -252,9 +252,9 @@ export const cases: CaseStudy[] = [
         caption: 'The real screen, with real parts and prices.',
       },
       {
-        src: builder,
-        alt: 'Car configurator with a Porsche and a row of parts',
-        caption: 'The Ryft configurator.',
+        src: models,
+        alt: 'List of car models with the number of variants of each',
+        caption: 'Every configuration opens from one list.',
       },
     ],
   },
@@ -342,6 +342,11 @@ export const cases: CaseStudy[] = [
         src: eigenpipe,
         alt: 'EigenPipe public website',
         caption: 'The live website.',
+      },
+      {
+        src: log,
+        alt: 'EigenPipe page that shows each command the model runs with its state',
+        caption: 'Every command in the open, with its state.',
       },
     ],
   },

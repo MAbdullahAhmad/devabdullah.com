@@ -187,5 +187,5 @@ export const sunk = [
   'A2 Properties',
   'EigenPipe',
   'HMC Holding',
-  'Ryft configurator',
+  'EstateVista',
 ] as const;

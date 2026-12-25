@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { Cover, Over, Scene } from '@/components/Cover';
@@ -39,20 +40,39 @@ export default function Work() {
                 >
                   <Link
                     href={`/work/${p.slug}`}
-                    data-side={still.side}
-                    className="scene night group flex h-[min(76svh,720px)] flex-col justify-end rounded-[clamp(26px,3vw,44px)] p-6 shadow-[0_-24px_60px_-30px_rgb(0_0_0/.55)] data-[side=right]:md:items-end md:p-12"
+                    className="scene night group flex h-[min(64svh,540px)] flex-col md:h-[min(78svh,740px)] justify-end rounded-[clamp(26px,3vw,44px)] p-6 shadow-[0_-24px_60px_-30px_rgb(0_0_0/.55)] md:justify-center md:p-12"
                   >
-                    <Scene
-                      still={still}
-                      sizes="(max-width: 767px) 100vw, 95vw"
-                    />
-                    <div
-                      className={still.side ? 'md:w-[23rem]' : 'md:w-[30rem]'}
-                    >
-                      <h3 className="font-display text-[clamp(2.3rem,4.6vw,4.4rem)] leading-none font-normal tracking-[-.022em]">
+                    {p.img ? (
+                      <>
+                        <div className="haze">
+                          <Scene still={still} sizes="40vw" />
+                        </div>
+                        {/* the real product, large */}
+                        <div className="absolute inset-x-6 top-6 [perspective:1800px] md:inset-x-auto md:top-1/2 md:right-[3%] md:w-[min(60%,112svh)] md:-translate-y-1/2">
+                          <div className="screen aspect-[16/9.6] md:[transform:rotateY(-11deg)_rotateX(2deg)] md:group-hover:[transform:none]">
+                            <Image
+                              src={p.img}
+                              alt=""
+                              sizes="(max-width: 767px) 90vw, 62vw"
+                              style={
+                                p.at ? { objectPosition: p.at } : undefined
+                              }
+                            />
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <Scene
+                        still={still}
+                        sizes="(max-width: 767px) 100vw, 95vw"
+                      />
+                    )}
+                    <div className="relative md:w-[min(24rem,31%)]">
+                      <h3 className="font-display text-[clamp(2.2rem,3.6vw,3.7rem)] leading-none font-normal tracking-[-.022em]">
                         {p.name}
                       </h3>
                       <p className="mt-4 text-ink/85">{p.line}</p>
+                      {p.note && <p className="small quiet mt-2">{p.note}</p>}
                       <span className="btn mt-6 backdrop-blur-md group-hover:border-ink">
                         Read the story
                       </span>

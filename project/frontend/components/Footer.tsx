@@ -68,7 +68,7 @@ export function Footer() {
           <ul className="grid content-start gap-1">
             {[
               [`mailto:${contact.email}`, contact.email],
-              [`tel:${contact.phone}`, contact.phoneLabel],
+              [contact.whatsapp, contact.phoneLabel],
               [contact.linkedin, 'LinkedIn'],
             ].map(([href, label]) => (
               <li key={href}>
