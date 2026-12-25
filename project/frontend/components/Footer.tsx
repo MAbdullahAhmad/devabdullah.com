@@ -27,6 +27,7 @@ function Water() {
 const LINKS = [
   ['/work', 'Projects'],
   ['/services', 'Services'],
+  ['/services#pricing', 'Prices'],
   ['/about', 'About'],
   ['/resume', 'Résumé'],
   ['/tools', 'Tools'],

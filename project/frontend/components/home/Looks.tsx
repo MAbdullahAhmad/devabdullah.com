@@ -5,6 +5,8 @@ import car from '@/assets/car-visualizer.webp';
 import map from '@/assets/map-guide.webp';
 import dots from '@/assets/p-eigendots.webp';
 import kid from '@/assets/p-kidground.webp';
+import { StartButton } from '@/components/start/StartButton';
+import { offerOf, usd } from '@/content/offers';
 import { looks } from '@/film/scenes';
 
 const PAGES: Record<string, StaticImageData[]> = {
@@ -62,16 +64,25 @@ export function Looks() {
           </figure>
         ))}
       </div>
-      <div className="glass glass-solid relative z-20 mx-3 -mt-7 grid w-fit rounded-2xl px-5 py-3 md:mx-6 md:-mt-8">
-        {looks.map((l) => (
-          <p
-            key={l.name}
-            data-name
-            className="[grid-area:1/1] text-[.95rem] leading-snug"
-          >
-            <strong>{l.name}.</strong> {l.text}
-          </p>
-        ))}
+      <div className="glass glass-solid relative z-20 mx-3 -mt-7 flex w-fit items-center gap-x-6 gap-y-3 rounded-3xl py-3 pr-3 pl-5 max-md:flex-wrap md:mx-6 md:-mt-8">
+        <div className="grid">
+          {looks.map((l) => (
+            <p
+              key={l.name}
+              data-name
+              className="[grid-area:1/1] text-[.95rem] leading-snug"
+            >
+              <strong>{l.name}.</strong> {l.text}
+            </p>
+          ))}
+        </div>
+        <StartButton
+          tab="packages"
+          pick="one-page"
+          className="min-h-11 shrink-0 px-5 text-[.95rem]"
+        >
+          Yours from {usd(offerOf('one-page').price)}
+        </StartButton>
       </div>
     </div>
   );

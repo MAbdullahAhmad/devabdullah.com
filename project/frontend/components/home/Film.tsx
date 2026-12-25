@@ -13,6 +13,8 @@ import {
 } from 'react';
 import portrait from '@/assets/portrait.webp';
 import { Button } from '@/components/ui/button';
+import { StartButton } from '@/components/start/StartButton';
+import { call, usd } from '@/content/offers';
 import { projects } from '@/content/work';
 import {
   after,
@@ -486,6 +488,13 @@ export function Film({ children }: { children: ReactNode }) {
             </div>
             <Note from={answer.from} to={answer.to} title={answer.title}>
               <p>{answer.text}</p>
+              <StartButton
+                tab="call"
+                about={answer.title}
+                className="mt-4 min-h-11 px-5"
+              >
+                Talk about yours, {usd(call.price)}
+              </StartButton>
               <p className="small mt-3 opacity-75">
                 A simulation with made-up messages.
               </p>

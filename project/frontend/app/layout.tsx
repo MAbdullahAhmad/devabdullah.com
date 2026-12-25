@@ -4,6 +4,7 @@ import { ExceptHome } from '@/components/ExceptHome';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { Smooth } from '@/components/Smooth';
+import { StartHost } from '@/components/start/StartHost';
 import { Themes } from '@/components/Theme';
 import { profile } from '@/content/profile';
 import { SITE_INDEXABLE, SITE_URL } from '@/lib/site';
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Smooth />
           <Header />
           <main id="main">{children}</main>
+          <StartHost />
           <ExceptHome>
             <Footer />
           </ExceptHome>

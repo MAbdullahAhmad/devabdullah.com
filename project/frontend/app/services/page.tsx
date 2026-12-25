@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Cover, Over } from '@/components/Cover';
+import { Pricing } from '@/components/start/Pricing';
 import { ServiceRows } from '@/components/ServiceRows';
 import { Accordion } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,7 @@ export default function Services() {
         <section className="wrap pt-[clamp(20px,5vw,80px)]">
           <ServiceRows />
         </section>
+        <Pricing />
         <section className="wrap sec" id="faq">
           <div className="split items-start!">
             <div>

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { Cover } from '@/components/Cover';
+import { StartButton } from '@/components/start/StartButton';
+import { call, usd } from '@/content/offers';
 import { profile } from '@/content/profile';
 import { stills } from '@/content/stills';
 import { ContactForm } from '@/components/ContactForm';
@@ -38,6 +40,9 @@ export default function Contact() {
               </li>
             ))}
           </ul>
+          <StartButton tab="call" className="mt-9">
+            Or book a call, {usd(call.price)}
+          </StartButton>
         </div>
         <div className="glass bg-[rgb(12_12_17/.5)]! p-6 md:p-10">
           <ContactForm />

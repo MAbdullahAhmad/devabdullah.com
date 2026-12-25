@@ -35,6 +35,8 @@ export interface CaseStudy {
   part: string;
   stack: string;
   live?: { href: string; label: string };
+  /** Which kind of work this is, by its id in `offers.ts`. */
+  offer: string;
   shots: Shot[];
 }
 
@@ -43,6 +45,7 @@ const SAMPLE = 'Sample data.';
 export const cases: CaseStudy[] = [
   {
     slug: 'carrierscout',
+    offer: 'software',
     name: 'CarrierScout',
     what: 'Freight carrier search and sales pipeline',
     headline: 'One index. 38.3\u00a0ms became 9.0.',
@@ -77,7 +80,10 @@ export const cases: CaseStudy[] = [
     ],
     part: 'Data pipelines, search and indexing, full-stack development, access control and the sales workflow.',
     stack: 'React, TypeScript, Node.js, PostgreSQL',
-    live: { href: 'https://carrierscout.co', label: 'carrierscout.co' },
+    live: {
+      href: 'https://carrierscout.co',
+      label: 'Get it at CarrierScout.co',
+    },
     shots: [
       {
         src: carrierscout,
@@ -98,6 +104,7 @@ export const cases: CaseStudy[] = [
   },
   {
     slug: 'eigendots',
+    offer: 'ai',
     name: 'EigenDots',
     what: 'AI sales and messaging across nine channels',
     headline: 'The AI never guesses the way.',
@@ -132,7 +139,7 @@ export const cases: CaseStudy[] = [
     ],
     part: 'Product architecture, AI agents, channel integrations, unified inbox and sales automation.',
     stack: 'React, TypeScript, Node.js, PostgreSQL, OpenAI, Claude, Gemini',
-    live: { href: 'https://eigendots.com', label: 'eigendots.com' },
+    live: { href: 'https://eigendots.com', label: 'Get it at EigenDots.com' },
     shots: [
       {
         src: eigendots,
@@ -153,6 +160,7 @@ export const cases: CaseStudy[] = [
   },
   {
     slug: 'htask',
+    offer: 'ai',
     name: 'HTask / EntaAI',
     what: 'Hotel assistants and room checks',
     headline: 'The room isn’t ready. The photo says so.',
@@ -212,6 +220,7 @@ export const cases: CaseStudy[] = [
   },
   {
     slug: '1016-visualizer',
+    offer: 'software',
     name: '1016 Visualizer',
     what: 'Interactive car configurator with orders',
     headline: '$9,130 for a hood. You’d want to see it first.',
@@ -260,6 +269,7 @@ export const cases: CaseStudy[] = [
   },
   {
     slug: 'talosian',
+    offer: 'software',
     name: 'Talosian',
     what: 'Digital asset automation with sealed keys',
     headline: 'The key never leaves the room.',
@@ -303,6 +313,7 @@ export const cases: CaseStudy[] = [
   },
   {
     slug: 'eigenpipe',
+    offer: 'software',
     name: 'EigenPipe',
     what: 'AI-assisted engineering on your own machine',
     headline: 'Every command, in plain sight.',
@@ -352,6 +363,7 @@ export const cases: CaseStudy[] = [
   },
   {
     slug: 'object-following-drone',
+    offer: 'ai',
     name: 'Object-following drone',
     what: 'Computer vision and flight control',
     headline: 'Keep the truck in the frame.',

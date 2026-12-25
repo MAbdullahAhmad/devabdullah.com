@@ -16,6 +16,7 @@ npm run check    # lint, types, formatting and production build
 | `content/profile.ts`  | Contact details, jobs, education, skills                    |
 | `content/cases.ts`    | The seven case studies                                      |
 | `content/work.ts`     | Every project on the Projects page, with its filters        |
+| `content/offers.ts`   | Prices, packages, extras, and the days and hours for calls  |
 | `content/tools.ts`    | The tools drawer, and small free tools once there are any   |
 | `content/stills.ts`   | Pictures from the film that open the other pages            |
 | `film/scenes.ts`      | Texts of the film and the second each one appears           |
@@ -23,6 +24,7 @@ npm run check    # lint, types, formatting and production build
 | `film/pace.ts`        | How much scrolling each part of the film gets               |
 | `film/`               | The 3D scenes. Models and baked light are in `public/film/` |
 | `components/home/`    | The home page around the film, and its ending               |
+| `components/start/`   | The prices section and the window for calls and packages    |
 | `components/moments/` | One interactive demo per project                            |
 | `assets/`             | Pictures. `public/` holds the résumé and CV PDFs            |
 | `styles/globals.css`  | Colors, type, glass and page covers                         |

@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { StartButton } from '@/components/start/StartButton';
 import { Button } from '@/components/ui/button';
 import { film, useLoading } from '@/film/store';
 import { useMedia, useMounted } from '@/lib/media';
@@ -115,9 +116,9 @@ export function End({ children }: { children: ReactNode }) {
               <Button asChild kind="main" className="min-h-11">
                 <Link href="/work/eigendots">See EigenDots</Link>
               </Button>
-              <Button asChild className="min-h-11">
-                <Link href="/contact">Start with yours</Link>
-              </Button>
+              <StartButton tab="packages" className="min-h-11">
+                Start with yours
+              </StartButton>
             </div>
           </div>
         </div>

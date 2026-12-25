@@ -6,6 +6,7 @@ import {
   FileText,
   Menu as Bars,
   Sparkles,
+  Tag,
   Wrench,
   X,
 } from 'lucide-react';
@@ -26,6 +27,12 @@ const LINKS = [
 ] as const;
 
 const MORE = [
+  {
+    href: '/services#pricing',
+    label: 'Prices',
+    text: 'Packages, hourly work and calls',
+    Icon: Tag,
+  },
   {
     href: '/resume',
     label: 'Résumé',

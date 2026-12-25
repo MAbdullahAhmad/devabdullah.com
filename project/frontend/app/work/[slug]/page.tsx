@@ -11,8 +11,11 @@ import { Room } from '@/components/moments/Room';
 import { Route } from '@/components/moments/Route';
 import { Terminal } from '@/components/moments/Terminal';
 import { Vault } from '@/components/moments/Vault';
+import { Meet } from '@/components/start/Meet';
+import { StartButton } from '@/components/start/StartButton';
 import { Button } from '@/components/ui/button';
 import { cases, getCase } from '@/content/cases';
+import { call, offerOf, priceOf, usd } from '@/content/offers';
 import { caseStill } from '@/content/stills';
 
 const demo: Record<string, { node: React.ReactNode; dark?: boolean }> = {
@@ -62,13 +65,16 @@ export default async function Case({ params }: Props) {
         <p className="lead mt-6">
           <strong>{c.name}.</strong> {c.summary}
         </p>
-        {c.live && (
-          <div className="mt-7">
+        <div className="mt-7 flex flex-wrap gap-3">
+          {c.live && (
             <Button asChild kind="main">
-              <a href={c.live.href}>{c.live.label}</a>
+              <a href={c.live.href} target="_blank" rel="noopener">
+                {c.live.label}
+              </a>
             </Button>
-          </div>
-        )}
+          )}
+          <Meet about={c.name} />
+        </div>
       </Cover>
 
       <Over>
@@ -179,6 +185,34 @@ export default async function Case({ params }: Props) {
               {c.result.map((t) => (
                 <p key={t}>{t}</p>
               ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="wrap pb-[var(--gap)]">
+          <div className="glass flex flex-wrap items-center justify-between gap-x-12 gap-y-6 p-7 md:p-12">
+            <div className="max-w-[34em]">
+              <h2 className="text-[clamp(1.9rem,3.2vw,3.1rem)]">
+                Want something like this?
+              </h2>
+              <p className="quiet mt-4">
+                {offerOf(c.offer).name}, {priceOf(offerOf(c.offer))}. Tell me
+                what yours should do, or start with a {call.minutes} minute
+                call.
+              </p>
+            </div>
+            <div className="row">
+              <StartButton
+                kind="main"
+                tab="packages"
+                pick={c.offer}
+                about={c.name}
+              >
+                Start with yours
+              </StartButton>
+              <StartButton tab="call" about={c.name}>
+                Book a call, {usd(call.price)}
+              </StartButton>
             </div>
           </div>
         </section>

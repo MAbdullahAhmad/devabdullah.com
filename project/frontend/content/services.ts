@@ -3,31 +3,37 @@ export const services = [
     title: 'AI agents and assistants',
     text: 'Chat and voice assistants that answer, book and sell, and hand over to a person when they should.',
     example: ['EigenDots', '/work/eigendots'],
+    offer: 'ai',
   },
   {
     title: 'Web apps and SaaS products',
     text: 'The whole product: screens, accounts, payments, admin and the server behind it.',
     example: ['HTask', '/work/htask'],
+    offer: 'software',
   },
   {
     title: 'Search and data',
     text: 'Large, messy data turned into search that answers while people are still typing.',
     example: ['CarrierScout', '/work/carrierscout'],
+    offer: 'software',
   },
   {
     title: 'Product configurators',
     text: 'Let buyers see their exact version, with the price moving as they choose.',
     example: ['1016 Visualizer', '/work/1016-visualizer'],
+    offer: 'software',
   },
   {
     title: 'Automation and integrations',
     text: 'Payments, CRMs, WhatsApp, spreadsheets and calendars that pass work along without anyone copying it.',
     example: ['EigenDots', '/work/eigendots'],
+    offer: 'ai',
   },
   {
     title: 'Fixing apps built in a hurry',
     text: 'I find what breaks under real use, make it safe and fast, and leave it easier to change.',
     example: ['CarrierScout', '/work/carrierscout'],
+    offer: 'hourly',
   },
 ] as const;
 
